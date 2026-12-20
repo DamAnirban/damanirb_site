@@ -1,6 +1,7 @@
 ---
 title: Verilog
 summary: Describe hardware in code, from your first module to clean, synthesizable RTL with a testbench to prove it works.
+cover: ../../assets/images/tracks/verilog.jpg
 order: 3
 level: Intermediate
 outline:

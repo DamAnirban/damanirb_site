@@ -48,13 +48,16 @@ const filters = [
 
 		{
 			posts.length > 0 ? (
+				<>
+				<h2 class="sr-only">All posts</h2>
 				<ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 					{posts.map((post, i) => (
-						<li data-type={post.data.type} data-reveal style={`--reveal-delay: ${(i % 3) * 80}ms`}>
-							<PostCard post={post} />
+						<li data-type={post.data.type}>
+							<PostCard post={post} priority={i === 0} />
 						</li>
 					))}
 				</ul>
+				</>
 			) : (
 				<div class="mt-12 rounded-3xl border border-dashed border-text/20 bg-surface px-6 py-16 text-center">
 					<p class="font-display text-2xl font-semibold text-text">First posts are on their way</p>

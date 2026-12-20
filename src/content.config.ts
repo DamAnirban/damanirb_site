@@ -7,9 +7,10 @@ import { z } from 'astro/zod';
 // track page once a blog post with `track` + `lesson` set to it is published.
 const tracks = defineCollection({
 	loader: glob({ pattern: '**/*.md', base: './src/content/tracks' }),
-	schema: z.object({
+	schema: ({ image }) => z.object({
 		title: z.string(),
 		summary: z.string(),
+		cover: image().optional(), // 16:9 cover image shown on the track card
 		order: z.number(), // position on the VLSI page
 		level: z.enum(['Beginner', 'Intermediate', 'Advanced', 'Mixed']).optional(), // Mixed: lessons span several levels
 		playlist: z.url().optional(), // YouTube playlist URL

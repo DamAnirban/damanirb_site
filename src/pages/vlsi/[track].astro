@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { Picture } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import { STATUS_LABELS, formatDate, getTracks, type TrackWithLessons } from '../../lib/content';
 
@@ -77,10 +78,30 @@ const nextUp = lessons.find((lesson) => lesson.post);
 						<li>
 							<a
 								href={`/blog/${lesson.post.id}`}
-								class="group flex items-center gap-4 rounded-2xl border border-text/10 bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-secondary hover:shadow-md"
+								class="group flex items-center gap-4 rounded-2xl border border-text/10 bg-surface p-3 shadow-sm transition hover:-translate-y-0.5 hover:border-secondary hover:shadow-md"
 							>
-								<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-display font-bold text-canvas">
-									{lesson.number}
+								<span class="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg bg-linear-to-br from-primary to-text sm:w-40">
+									{
+										lesson.post.data.cover ? (
+											<Picture
+												src={lesson.post.data.cover}
+												formats={['avif', 'webp']}
+												alt=""
+												widths={[160, 320]}
+												sizes="(min-width: 640px) 160px, 112px"
+												class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+											/>
+										) : (
+											<span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+												<span class="flex h-8 w-8 items-center justify-center rounded-full bg-coral text-text">
+													<svg class="ml-0.5 h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z" /></svg>
+												</span>
+											</span>
+										)
+									}
+									<span class="absolute bottom-1 left-1 flex h-6 min-w-6 items-center justify-center rounded-md bg-primary px-1.5 font-display text-xs font-bold text-canvas shadow">
+										{lesson.number}
+									</span>
 								</span>
 								<span class="min-w-0 flex-1">
 									<span class="block font-semibold text-text group-hover:text-primary">{lesson.title}</span>
@@ -93,8 +114,8 @@ const nextUp = lessons.find((lesson) => lesson.post);
 							</a>
 						</li>
 					) : (
-						<li class="flex items-center gap-4 rounded-2xl border border-dashed border-text/20 p-4">
-							<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-text/15 font-display font-bold text-text/75">
+						<li class="flex items-center gap-4 rounded-2xl border border-dashed border-text/20 p-3">
+							<span class="flex aspect-video w-28 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-text/15 bg-text/5 font-display text-2xl font-bold text-text/50 sm:w-40">
 								{lesson.number}
 							</span>
 							<span class="min-w-0 flex-1">

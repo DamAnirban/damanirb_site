@@ -70,7 +70,7 @@ const eyebrow = 'flex items-center gap-3 font-display text-sm font-semibold trac
 	<!-- Tracks -->
 	<section id="tracks" class="scroll-mt-20 bg-linear-to-br from-secondary/30 via-secondary/15 to-blush/40">
 		<div class="mx-auto max-w-6xl px-6 py-16 sm:py-20">
-			<div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+			<div class="flex flex-wrap items-end justify-between gap-4">
 				<div>
 					<p class={eyebrow}>
 						<span class="h-0.5 w-8 rounded-full bg-coral" aria-hidden="true"></span>
@@ -87,13 +87,13 @@ const eyebrow = 'flex items-center gap-3 font-display text-sm font-semibold trac
 				tracks.length > 0 ? (
 					<ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 						{tracks.map((info, i) => (
-							<li data-reveal style={`--reveal-delay: ${(i % 3) * 100}ms`}>
+							<li>
 								<TrackCard info={info} />
 							</li>
 						))}
 					</ul>
 				) : (
-					<div class="relative mt-10 overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center shadow-xl shadow-primary/20 sm:px-12" data-reveal>
+					<div class="relative mt-10 overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center shadow-xl shadow-primary/20 sm:px-12">
 						<CircuitTraces class="pointer-events-none absolute -right-16 -bottom-16 w-[30rem] text-canvas/10" />
 						<p class="relative font-display text-2xl font-semibold text-canvas sm:text-3xl">The first track is on its way</p>
 						<p class="relative mx-auto mt-3 max-w-lg text-canvas/85">

@@ -24,7 +24,15 @@ tags: [sta, timing]
 Your notes go here.
 ```
 
-Optional: `cover: ./my-cover.jpg` (an image next to the post) replaces the generated tile.
+To show your YouTube thumbnail, download it once (replace `VIDEO_ID` and `<url-name>`):
+
+```
+curl -o src/assets/images/youtube/<url-name>.jpg https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg
+```
+
+then add `cover: ../../assets/images/youtube/<url-name>.jpg` to the post. It shows on the blog card and on the player before
+someone presses play. The site serves its own copy, so visitors don't contact YouTube until they play the video.
+Without a `cover`, the post gets a generated tile.
 
 ## An article
 
@@ -38,6 +46,7 @@ Create `src/content/tracks/<url-name>.md`. It appears at `/vlsi/<url-name>`.
 ---
 title: Static Timing Analysis
 summary: One sentence for the track card.
+cover: ../../assets/images/tracks/<url-name>.jpg   # optional 16:9 image on the track card
 order: 2                        # position on the VLSI page
 level: Intermediate             # Beginner, Intermediate, Advanced or Mixed (optional)
 playlist: https://www.youtube.com/playlist?list=...   # optional
