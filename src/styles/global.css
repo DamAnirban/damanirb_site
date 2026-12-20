@@ -24,6 +24,7 @@
   --color-blush: #ffd4d1; /* Soft accent - card & panel fills */
   --color-coral: #e37c78; /* Highlight - eyebrows, hover, sparing use */
   --color-text: #0e2126; /* Text/Ink - deep teal-black, all copy */
+  --color-gold: #f7c948; /* CTA accent on dark fills only (matches the track-cover glow); 11:1 with text */
 
   --animate-float: float 7s ease-in-out infinite;
   --animate-spin-slow: spin 40s linear infinite;

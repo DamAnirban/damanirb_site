@@ -8,9 +8,11 @@ import type { Post } from '../lib/content';
 interface Props {
 	post: Post;
 	class?: string;
+	/** Load the image straight away (for cards that show in the first screen). */
+	priority?: boolean;
 }
 
-const { post, class: className } = Astro.props;
+const { post, class: className, priority = false } = Astro.props;
 const { cover, type, title, lesson } = post.data;
 const isVideo = type === 'video';
 ---
@@ -18,7 +20,25 @@ const isVideo = type === 'video';
 <div class:list={['relative aspect-video overflow-hidden', className]}>
 	{
 		cover ? (
-			<Picture src={cover} formats={['avif', 'webp']} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" class="h-full w-full object-cover" />
+			<>
+				<Picture
+					src={cover}
+					formats={['avif', 'webp']}
+					alt=""
+					widths={[400, 800]}
+					sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+					loading={priority ? 'eager' : 'lazy'}
+					fetchpriority={priority ? 'high' : 'auto'}
+					class="h-full w-full object-cover"
+				/>
+				{
+					lesson && (
+						<span class="absolute top-3 left-3 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-primary shadow-sm">
+							Lesson {lesson}
+						</span>
+					)
+				}
+			</>
 		) : (
 			<div
 				class:list={[

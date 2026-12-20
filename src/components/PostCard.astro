@@ -5,15 +5,17 @@ import { formatDate, type Post } from '../lib/content';
 
 interface Props {
 	post: Post;
+	/** Passed to the cover: load it straight away. */
+	priority?: boolean;
 }
 
-const { post } = Astro.props;
+const { post, priority = false } = Astro.props;
 const { title, description, date, type, pdf, track: trackRef, draft } = post.data;
 const track = trackRef ? await getEntry(trackRef) : undefined;
 ---
 
 <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-text/10 bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:border-secondary hover:shadow-xl hover:shadow-primary/10">
-	<PostCover post={post} />
+	<PostCover post={post} priority={priority} />
 	<div class="flex flex-1 flex-col p-5">
 		<div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
 			<span class:list={['rounded-full px-2.5 py-0.5', type === 'video' ? 'bg-primary text-canvas' : 'bg-blush text-primary']}>

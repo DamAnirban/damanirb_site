@@ -1,14 +1,18 @@
 ---
 // Click-to-load YouTube player. Nothing is requested from YouTube/Google until the
 // visitor presses play; then the video loads from youtube-nocookie.com (privacy-enhanced mode).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import CircuitTraces from './CircuitTraces.astro';
 
 interface Props {
 	id: string;
 	title: string;
+	/** The video's YouTube thumbnail, saved locally so nothing is fetched from Google before play. */
+	poster?: ImageMetadata;
 }
 
-const { id, title } = Astro.props;
+const { id, title, poster } = Astro.props;
 const watchUrl = `https://www.youtube.com/watch?v=${id}`;
 ---
 
@@ -19,14 +23,26 @@ const watchUrl = `https://www.youtube.com/watch?v=${id}`;
 			class="group absolute inset-0 flex flex-col items-center justify-center gap-4 bg-linear-to-br from-primary via-primary to-text text-canvas focus:outline-none focus-visible:ring-4 focus-visible:ring-coral focus-visible:ring-inset"
 			aria-label={`Play video: ${title}`}
 		>
-			<CircuitTraces class="pointer-events-none absolute -right-10 -bottom-10 w-[28rem] text-canvas/10" />
+			{
+				poster ? (
+					<Picture src={poster} formats={['avif', 'webp']} alt="" widths={[480, 720, 1280]} sizes="(min-width: 768px) 720px, calc(100vw - 3rem)" loading="eager" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover" />
+				) : (
+					<CircuitTraces class="pointer-events-none absolute -right-10 -bottom-10 w-[28rem] text-canvas/10" />
+				)
+			}
 			<span
-				class="relative flex h-16 w-16 items-center justify-center rounded-full bg-coral text-text shadow-xl transition-transform duration-300 group-hover:scale-110 sm:h-20 sm:w-20"
+				class:list={[
+					'flex items-center justify-center rounded-full bg-coral text-text shadow-xl transition-transform duration-300 group-hover:scale-110',
+					// Over a thumbnail: a familiar rounded-rectangle play button, slightly see-through so the thumbnail shows.
+					poster
+						? 'relative h-14 w-20 rounded-2xl! bg-coral/80 backdrop-blur-sm group-hover:bg-coral sm:h-16 sm:w-24'
+						: 'relative h-16 w-16 sm:h-20 sm:w-20',
+				]}
 				aria-hidden="true"
 			>
-				<svg class="ml-1 h-7 w-7 sm:h-8 sm:w-8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"></path></svg>
+				<svg class:list={['ml-1', poster ? 'h-7 w-7 sm:h-8 sm:w-8' : 'h-7 w-7 sm:h-8 sm:w-8']} viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14z"></path></svg>
 			</span>
-			<span class="relative max-w-md px-6 text-center font-display text-lg font-semibold text-balance sm:text-xl">{title}</span>
+			{!poster && <span class="relative max-w-md px-6 text-center font-display text-lg font-semibold text-balance sm:text-xl">{title}</span>}
 		</button>
 	</div>
 	<figcaption class="mt-2 text-xs text-text/75">

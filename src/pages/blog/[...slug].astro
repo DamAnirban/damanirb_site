@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { title, description, date, type, tags, youtubeId, pdf, lesson, draft } = post.data;
+const { title, description, date, type, tags, youtubeId, pdf, lesson, draft, cover } = post.data;
 const { Content } = await render(post);
 
 // If this post is a lesson, find its neighbours in the track for previous/next links.
@@ -57,7 +57,7 @@ const pdfName = pdf?.split('/').pop();
 			<p class="mt-4 text-lg leading-relaxed text-text/90">{description}</p>
 		</header>
 
-		{youtubeId && <div class="mt-8"><YouTube id={youtubeId} title={title} /></div>}
+		{youtubeId && <div class="mt-8"><YouTube id={youtubeId} title={title} poster={cover} /></div>}
 
 		{
 			pdf && (
@@ -69,11 +69,11 @@ const pdfName = pdf?.split('/').pop();
 								<path d="M14 3v6h6M12 18v-6M9 15l3 3 3-3" />
 							</svg>
 						</span>
-						<div class="min-w-0 flex-1">
+						<div class="min-w-40 flex-1">
 							<h2 id="notes-heading" class="font-display text-lg font-semibold text-text">Lecture notes</h2>
 							<p class="truncate text-sm text-text/85">{pdfName}</p>
 						</div>
-						<div class="flex gap-2">
+						<div class="flex shrink-0 gap-2">
 							<a href={pdf} target="_blank" rel="noopener" class="rounded-full border-2 border-text/15 px-4 py-2 text-sm font-semibold text-text transition-colors hover:border-primary hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
 								Open
 							</a>

@@ -1,6 +1,7 @@
 ---
 title: Quick Takes & Deep Dives
 summary: Standalone videos on the topics people search for, from short problem walkthroughs to full one-shot deep dives. Jump in anywhere.
+cover: ../../assets/images/tracks/quick-takes-and-deep-dives.jpg
 order: 5
 level: Mixed
 outline:
