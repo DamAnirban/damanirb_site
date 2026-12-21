@@ -20,7 +20,7 @@
 .practice code { font-size: 0.9em; background: #00607810; padding: 0.1em 0.35em; border-radius: 4px; }
 
 /* Desktop: problem | editor + results, filling the viewport under the nav. */
-.practice .layout { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; min-height: 0; flex: 1; }
+.practice .layout { display: grid; grid-template-columns: 228px minmax(300px, 2fr) 3fr; gap: 16px; min-height: 0; flex: 1; }
 .practice .panel { min-height: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .practice .problem { overflow: auto; padding: 20px 24px; }
 
@@ -91,6 +91,37 @@
 .practice .raw pre { margin: 6px 0 0; padding: 10px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px;
   font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
 
+/* Problem set sidebar (src/components/practice/ProblemSidebar.astro). */
+.practice .sidebar { overflow: auto; padding: 14px 10px; }
+.practice .sidebar summary { list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 8px 8px; }
+.practice .sidebar summary::-webkit-details-marker { display: none; }
+.practice .sidebar-count { font-size: 12px; color: var(--muted); }
+.practice .sidebar-all { display: block; padding: 6px 8px; font-size: 13px; color: var(--primary); }
+.practice .sidebar-all:hover { text-decoration: underline; }
+.practice .sidebar-section { margin-top: 12px; }
+.practice .sidebar-section h2 { padding: 0 8px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.practice .sidebar ol a { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 8px; font-size: 14px; line-height: 1.3; color: inherit; }
+.practice .sidebar ol a:hover { background: #00607810; }
+.practice .sidebar ol a[aria-current="page"] { background: #00607817; font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
+.practice .sidebar a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.practice .tick { width: 14px; height: 14px; border-radius: 999px; border: 2px solid var(--line); position: relative; }
+.practice .solved .tick { background: var(--pass); border-color: var(--pass); }
+.practice .solved .tick::after { content: ""; position: absolute; left: 3px; top: 0px; width: 4px; height: 7px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.practice a:not(.solved) .solved-label { display: none; }
+.practice .level { font-size: 10px; font-weight: 700; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 999px; }
+.practice .level-easy { color: #166534; background: #ecfdf3; }
+.practice .level-medium { color: #92400e; background: #fff7e6; }
+.practice .level-hard { color: #9f1239; background: #fff1f2; }
+
+/* Previous / next problem, under the statement. */
+.practice .prev-next { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+.practice .prev-next a { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; color: var(--primary); }
+.practice .prev-next a span { font-size: 12px; font-weight: 400; }
+.practice .prev-next a.next { text-align: right; margin-left: auto; }
+.practice .prev-next a:hover { text-decoration: underline; }
+
 /* Theme toggle (moon in light mode, sun in dark mode). */
 .practice .icon-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9999px;
   border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
@@ -126,11 +157,32 @@
 .practice.dark .notice { color: #ffe4e1; }
 .practice.dark .pass .badge, .practice.dark .fail .badge { color: #0b1a1e; }
 .practice.dark .sim-status-bar { accent-color: #5fd4ee; }
+.practice.dark .sidebar ol a:hover { background: #ffffff0d; }
+.practice.dark .sidebar ol a[aria-current="page"] { background: #ffffff14; }
+.practice.dark .level-easy { color: #86efac; background: #0f2e22; }
+.practice.dark .level-medium { color: #fcd34d; background: #3a2a0f; }
+.practice.dark .level-hard { color: #fda4af; background: #3a1622; }
+.practice.dark .solved .tick::after { border-color: #0b1a1e; }
 
 /* Below lg: stack everything, normal page scrolling. */
+/* Laptop widths: narrower sidebar. */
+@media (max-width: 1279.98px) {
+  .practice .layout { grid-template-columns: 200px minmax(280px, 2fr) 3fr; }
+}
+
+@media (min-width: 1024px) {
+  .practice .sidebar summary { pointer-events: none; } /* always open on desktop */
+}
+
 @media (max-width: 1023.98px) {
   .practice .layout { grid-template-columns: 1fr; }
+  .practice .sidebar summary { cursor: pointer; padding-bottom: 0; }
+  .practice .sidebar[open] summary { padding-bottom: 8px; }
+  .practice .sidebar summary::after { content: "▾"; color: var(--muted); }
   .practice .workspace { grid-template-rows: auto 380px auto; }
   .practice .output { overflow: visible; }
   .practice .btn .shortcut { display: none; }
+  .practice .filename { display: none; }
+  .practice .toolbar { gap: 6px; padding: 8px; }
+  .practice .btn { padding: 6px 12px; }
 }

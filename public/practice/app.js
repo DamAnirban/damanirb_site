@@ -1,5 +1,6 @@
 // Practice problem page: editor + hidden testbench + in-browser simulator.
-import problem from './problems/counter-4bit.js';
+// The page (src/pages/practice/[id].astro) renders the statement and embeds
+// the problem's code fields as JSON in #problem-data.
 import { createEditor } from './vendor/editor-v2.js';
 import { createSim, registerCache } from './sim/sim.js';
 import { mountSimStatus } from './sim/loader.js';
@@ -12,10 +13,19 @@ const el = (tag, props = {}, ...children) => {
 };
 
 // ---- Problem ----
-$('problem-title').textContent = problem.title;
-$('problem-topic').textContent = problem.topic;
-$('problem-difficulty').textContent = problem.difficulty;
-$('problem-statement').innerHTML = problem.statement; // trusted: written by us, not user input
+// { id, module, ports, output, starter, testbench, top }
+const problem = JSON.parse($('problem-data').textContent);
+const solvedKey = `practice:${problem.id}:solved`;
+
+// Mark solved problems in the sidebar (and keep it in step after a run).
+function markSolved() {
+  for (const link of document.querySelectorAll('[data-problem]')) {
+    let solved = false;
+    try { solved = localStorage.getItem(`practice:${link.dataset.problem}:solved`) === '1'; } catch { /* ignore */ }
+    link.classList.toggle('solved', solved);
+  }
+}
+markSolved();
 
 // ---- Editor (code saved in this browser only) ----
 const storageKey = `practice:${problem.id}:code`;
@@ -131,7 +141,7 @@ function render(r) {
   const list = el('ol', { className: 'tests' }, ...tests.map(([, n, verdict, exp, got, what]) => {
     const pass = verdict === 'PASS';
     const body = el('span', {}, `Test ${n}: ${what ?? ''}`);
-    if (!pass && exp !== undefined) body.append(el('span', { className: 'detail', textContent: `expected q = ${exp}, got q = ${got}` }));
+    if (!pass && exp !== undefined) body.append(el('span', { className: 'detail', textContent: `expected ${problem.output} = ${exp}, got ${problem.output} = ${got}` }));
     return el('li', { className: pass ? 'pass' : 'fail' }, el('span', { className: 'badge', textContent: verdict }), body);
   }));
   const actions = el('div', { className: 'actions' });
@@ -141,6 +151,10 @@ function render(r) {
     actions.append(el('a', { className: 'btn btn-secondary', href: url, download: v.name, textContent: `Download waveform (${v.name})` }));
   }
   show(head, list, actions);
+  if (allPass) {
+    try { localStorage.setItem(solvedKey, '1'); } catch { /* ignore */ }
+    markSolved();
+  }
 }
 
 function compileErrors(lines) {
@@ -169,10 +183,14 @@ function compileErrors(lines) {
   if (mine.some(d => /syntax error/i.test(d.message))) nodes.push(el('p', { className: 'muted',
     textContent: 'Tip: a syntax error is often reported on the line after the real mistake, such as a missing semicolon.' }));
   if (!mine.length) nodes.push(el('p', { className: 'muted',
-    textContent: 'The testbench couldn’t use your module. Check that it is named counter and has the ports clk, rst, en and q.' }));
+    textContent: `The testbench couldn’t use your module. Check that it is named ${problem.module} and has the ports ${listPorts(problem.ports)}.` }));
   else if (diags.some(d => d.file === 'tb.v')) nodes.push(el('p', { className: 'muted',
     textContent: 'Fix the errors in your code first: testbench errors are often caused by them.' }));
   return nodes;
+}
+
+function listPorts(ports) {
+  return ports.length > 1 ? `${ports.slice(0, -1).join(', ')} and ${ports.at(-1)}` : ports.join('');
 }
 
 function notice(text) { return el('p', { className: 'notice', textContent: text }); }

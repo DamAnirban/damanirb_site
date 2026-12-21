@@ -32,7 +32,7 @@ const server = createServer(async (req, res) => {
     res.end(body);
   } catch { res.writeHead(404); res.end(); }
 }).listen(0);
-const base = `http://localhost:${server.address().port}/practice/`;
+const base = `http://localhost:${server.address().port}/practice/counter-4bit/`;
 
 const which = process.argv[2] ?? 'chrome';
 const shots = process.argv[3];
@@ -125,10 +125,30 @@ await page.waitForFunction(() => document.getElementById('sim-status').dataset.s
 const after = Object.entries(hits).filter(([p]) => p.endsWith('.wasm')).reduce((a, [, n]) => a + n, 0);
 out.reload = { controlled: await page.evaluate(() => !!navigator.serviceWorker.controller), newWasmRequests: after - before };
 
+// Every problem page: the reference solution passes all tests, the problem is
+// ticked as solved in the sidebar, and the overview counts it.
+const ids = ['mux2', 'full-adder', 'decoder-2to4', 'dff-async-reset', 'counter-4bit', 'seq-detector-101'];
+const origin = new URL(base).origin;
+out.allProblems = {};
+for (const id of ids) {
+  const solution = await readFile(join(here, `solutions/${id}.v`), 'utf8');
+  await page.goto(`${origin}/practice/${id}/`);
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [`practice:${id}:code`, solution]);
+  await page.goto(`${origin}/practice/${id}/`);
+  await page.waitForSelector('.cm-content');
+  const r = await runAndWait(30000);
+  const ticked = await page.evaluate(i => document.querySelector(`.sidebar [data-problem="${i}"]`)?.classList.contains('solved'), id);
+  out.allProblems[id] = { allPass: /All \d+ tests passed/.test(r.text) && r.fail === 0, ticked };
+  if (shots && id === 'seq-detector-101') await page.screenshot({ path: `${shots}/practice-sidebar-${which}.png` });
+}
+await page.goto(`${origin}/practice/`);
+out.overviewSolved = await page.textContent('#solved-count');
+if (shots) await page.screenshot({ path: `${shots}/practice-overview-${which}.png`, fullPage: true });
+
 // Mobile layout screenshot.
 if (shots) {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload();
+  await page.goto(`${origin}/practice/counter-4bit/`);
   await page.waitForSelector('.cm-content');
   await page.screenshot({ path: `${shots}/practice-mobile-${which}.png`, fullPage: true });
 }
@@ -150,6 +170,8 @@ const checks = [
   ['Stop button ends a running simulation', out.stopButtonEnabledWhileRunning && /^Stopped\.$/.test(out.stop.trim())],
   ['5. VCD offered as a download and valid', out.vcd?.valid === true && out.vcd.name === 'waves.vcd'],
   ['6. reload: controlled by Service Worker, zero .wasm requests', out.reload.controlled && out.reload.newWasmRequests === 0],
+  ['all 6 problems: reference passes, sidebar ticks it', Object.values(out.allProblems).length === 6 && Object.values(out.allProblems).every(p => p.allPass && p.ticked)],
+  ['overview shows 6 of 6 solved', out.overviewSolved === '6'],
   ['no page errors', errors.length === 0],
 ];
 let failed = 0;

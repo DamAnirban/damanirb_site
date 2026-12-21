@@ -77,17 +77,17 @@ PLAYWRIGHT_FROM=/path/to/package.json node test/cache-test.mjs chrome    # or fi
 
 ## Practice page and tests
 
-- `src/pages/practice/index.astro` (site layout and nav, styles in `src/styles/practice.css`) + `public/practice/app.js`: the problem page (one problem: `public/practice/problems/counter-4bit.js`). The editor is CodeMirror 6, bundled once into `public/practice/vendor/editor-v2.js` by `practice-editor/` (`cd practice-editor && npm install && npm run build`; self-hosted, no CDN).
-- Problem format: see the comment at the top of `problems/counter-4bit.js`. The testbench prints `TEST <n> PASS | <what>` or `TEST <n> FAIL expected=<v> got=<v> | <what>`, then `SUMMARY <passed>/<total>`. Each test should start from a fresh reset, so one bug fails only the tests about it.
+- Pages: `src/pages/practice/index.astro` (problem-set overview) and `src/pages/practice/[id].astro` (one page per problem, with the problem-set sidebar). `public/practice/app.js` runs the editor, simulator and results, reading the problem from the JSON the page embeds. The editor is CodeMirror 6, bundled once into `public/practice/vendor/editor-v2.js` by `practice-editor/` (`cd practice-editor && npm install && npm run build`; self-hosted, no CDN).
+- Problems: `src/data/practice/problems/*.js`, put in sections by `src/data/practice/index.js`, which documents the format. The testbench prints `TEST <n> PASS | <what>` or `TEST <n> FAIL expected=<v> got=<v> | <what>`, then `SUMMARY <passed>/<total>`. Each test should start from a known state, so one bug fails only the tests about it, and must check edge values (max count, wrap, hold at max).
 - Reference solutions live in `test/solutions/<id>.v` (not deployed, so answers aren't shipped).
 
 | Test | What it checks |
 | --- | --- |
 | `node test/counter-test.mjs ../public/practice/sim/bin -v1` | WASM pipeline in Node |
-| `node test/problems-test.mjs` | each reference solution passes; typical mistakes (mutants) fail exactly the right tests |
+| `node test/problems-test.mjs` | every problem: the reference solution passes, the starter fails, and typical mistakes (mutants) fail exactly the right tests |
 | `node test/browser-test.mjs chrome\|firefox` | runtime: grading, VCD, compile errors, timeout, Stop, output cap |
 | `node test/cache-test.mjs chrome\|firefox` | loader states, Service Worker cache, preload, fallback |
-| `node test/practice-test.mjs chrome\|firefox [shots-dir]` | the page end to end against `dist/` (run `npm run build` first; acceptance tests 1–6) |
+| `node test/practice-test.mjs chrome\|firefox [shots-dir]` | the pages end to end against `dist/` (run `npm run build` first): acceptance tests 1–6, plus every problem solved through its page |
 
 Browser tests need `PLAYWRIGHT_FROM=/path/to/package.json` pointing at a folder with `playwright` installed.
 

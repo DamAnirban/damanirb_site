@@ -1,18 +1,15 @@
 // Practice problem: 4-bit up counter with synchronous active-high reset and enable.
 //
-// Problem format (one module per problem):
-//   id, title, difficulty, topic, statement (trusted HTML written by us),
-//   starter (Verilog shown in the editor), top (testbench module),
-//   testbench (hidden from the UI; it's visible in the page source, which is
-//   fine for practice). The testbench prints one line per test:
-//     TEST <n> PASS | <description>
-//     TEST <n> FAIL expected=<v> got=<v> | <description>
-//   and ends with: SUMMARY <passed>/<total>
+// Problem format: see ../index.js.
 export default {
   id: 'counter-4bit',
   title: '4-bit up counter',
   difficulty: 'Easy',
   topic: 'Sequential logic',
+  summary: 'Synchronous reset, count enable, wraps after 15.',
+  module: 'counter',
+  ports: ['clk', 'rst', 'en', 'q'],
+  output: 'q',
   statement: `
 <p>Design a <strong>4-bit up counter</strong> named <code>counter</code>. Everything happens on the <strong>rising edge</strong> of <code>clk</code>:</p>
 <ul>

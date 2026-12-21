@@ -1,0 +1,50 @@
+---
+// Left navigation for practice problem pages: the problem set by section,
+// current problem highlighted, solved ones ticked (from localStorage, by
+// public/practice/app.js). A <details> so it collapses on small screens.
+import { SECTIONS, PROBLEMS } from '../../data/practice/index.js';
+
+interface Props {
+	current: string;
+}
+const { current } = Astro.props;
+---
+
+<details id="problem-nav" class="panel sidebar" open>
+	<summary>
+		<span class="font-display text-sm font-semibold text-text">Problem set</span>
+		<span class="sidebar-count">{PROBLEMS.length} problems</span>
+	</summary>
+	<nav aria-label="Problem set">
+		<a href="/practice/" class="sidebar-all">All problems</a>
+		{
+			SECTIONS.map((section) => (
+				<div class="sidebar-section">
+					<h2>{section.title}</h2>
+					<ol>
+						{section.problems.map((p) => (
+							<li>
+								<a
+									href={`/practice/${p.id}/`}
+									data-problem={p.id}
+									aria-current={p.id === current ? 'page' : undefined}
+								>
+									<span class="tick" aria-hidden="true" />
+									<span class="sr-only solved-label">Solved: </span>
+									<span class="name">{p.title}</span>
+									<span class={`level level-${p.difficulty.toLowerCase()}`} title={p.difficulty}>
+										{p.difficulty[0]}
+									</span>
+								</a>
+							</li>
+						))}
+					</ol>
+				</div>
+			))
+		}
+	</nav>
+	<script is:inline>
+		// Collapsed by default below lg, where the sidebar stacks above the problem.
+		if (!matchMedia('(min-width: 1024px)').matches) document.getElementById('problem-nav').removeAttribute('open');
+	</script>
+</details>
