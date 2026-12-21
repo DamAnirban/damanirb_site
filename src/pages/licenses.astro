@@ -1,0 +1,88 @@
+---
+// Third-party software and fonts this site sends to visitors, with their
+// licenses. Icarus Verilog (GPL) needs the source pointer; CodeMirror (MIT)
+// and the fonts (OFL) need their notices. Keep in step with what's served.
+import Layout from '../layouts/Layout.astro';
+
+const link = 'font-medium text-primary underline decoration-2 underline-offset-2 hover:text-coral';
+const REPO = 'https://github.com/DamAnirban/damanirb_site';
+const ICARUS_COMMIT = '1d2aa1b6fa0add7723c99d624a9df01d3dec9282';
+---
+
+<Layout
+	title="Licenses - Anirban Dam"
+	description="Open-source software and fonts used on anirbandam.com, and their licenses."
+>
+	<section class="mx-auto max-w-2xl px-6 py-16 sm:py-24">
+		<p class="flex items-center gap-3 font-display text-sm font-semibold tracking-[0.2em] text-primary uppercase">
+			<span class="h-0.5 w-8 rounded-full bg-coral" aria-hidden="true"></span>
+			Legal</p>
+		<h1 class="mt-3 font-display text-4xl font-bold tracking-tight text-text sm:text-6xl">Licenses</h1>
+		<p class="mt-4 text-sm text-text/75">Last updated December 22, 2026</p>
+
+		<div class="mt-10 space-y-8 text-lg leading-relaxed text-text/90">
+			<p>
+				This site's content and code are my own. It also uses open-source software and fonts made by
+				others. Here is each one, what it does here, and its license.
+			</p>
+
+			<div>
+				<h2 class="font-display text-xl font-semibold text-text">Icarus Verilog</h2>
+				<p class="mt-1 text-sm text-text/75">GNU General Public License, version 2 or later (GPL-2.0-or-later)</p>
+				<p class="mt-3">
+					The Verilog simulator on the <a href="/practice" class={link}>Practice</a> pages is Icarus Verilog,
+					compiled to WebAssembly so it runs in your browser. Copyright © 1999-2026 Stephen Williams and
+					others. It is free software: you can redistribute it and/or modify it under the terms of the GPL,
+					version 2 or (at your option) any later version.
+				</p>
+				<p class="mt-3">The complete source code for the simulator files served here is:</p>
+				<ul class="mt-2 list-disc space-y-1 pl-6">
+					<li>
+						Icarus Verilog, commit <code class="text-base">{ICARUS_COMMIT.slice(0, 12)}</code>:
+						{' '}<a href={`https://github.com/steveicarus/iverilog/tree/${ICARUS_COMMIT}`} class={link}>github.com/steveicarus/iverilog</a>
+					</li>
+					<li>
+						plus the WebAssembly port patch and build recipe in <a href={`${REPO}/tree/main/wasm-build`} class={link}>this site's
+						repository (wasm-build)</a>. The patch is adapted from the GPL work of
+						{' '}<a href="https://github.com/AlexMercer12138/iverilog" class={link}>AlexMercer12138</a>, via
+						{' '}<a href="https://github.com/noslacklabs/engine-recipe" class={link}>noslacklabs/engine-recipe</a>.
+					</li>
+				</ul>
+				<p class="mt-3">
+					The full license text is in the <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" class={link}>GPL
+					version 2</a>. The rest of this site (pages, styles, the practice interface and problems) is separate
+					work that only exchanges files with the simulator, and isn't covered by the GPL.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="font-display text-xl font-semibold text-text">CodeMirror</h2>
+				<p class="mt-1 text-sm text-text/75">MIT License</p>
+				<p class="mt-3">
+					The code editor on the Practice pages is <a href="https://codemirror.net" class={link}>CodeMirror 6</a>
+					{' '}(with its Lezer parser and the Verilog mode from its legacy modes). Copyright © 2018-2021 Marijn
+					Haverbeke and others. The MIT license notice is included at the top of the editor file served here.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="font-display text-xl font-semibold text-text">Fonts: Inter and Space Grotesk</h2>
+				<p class="mt-1 text-sm text-text/75">SIL Open Font License, version 1.1</p>
+				<p class="mt-3">
+					Body text uses <a href="https://github.com/rsms/inter" class={link}>Inter</a>, copyright © 2016 The Inter
+					Project Authors. Headings use <a href="https://github.com/floriankarsten/space-grotesk" class={link}>Space
+					Grotesk</a>, copyright © 2020 The Space Grotesk Project Authors. Both are self-hosted, via Fontsource, under the
+					{' '}<a href="https://openfontlicense.org" class={link}>SIL Open Font License 1.1</a>.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="font-display text-xl font-semibold text-text">Built with</h2>
+				<p class="mt-3">
+					The site is built with <a href="https://astro.build" class={link}>Astro</a> and
+					{' '}<a href="https://tailwindcss.com" class={link}>Tailwind CSS</a> (both MIT License).
+				</p>
+			</div>
+		</div>
+	</section>
+</Layout>

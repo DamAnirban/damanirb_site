@@ -5,6 +5,7 @@ import CircuitTraces from '../components/CircuitTraces.astro';
 import Workbench from '../components/Workbench.astro';
 import { getEntry } from 'astro:content';
 import { formatDate, getPosts, getTracks } from '../lib/content';
+import { PROBLEMS } from '../data/practice/index.js';
 import ctaArt from '../assets/images/cta-roadmap.jpg';
 import portrait from '../assets/images/anirban-dam-hero.png';
 import purposeImage from '../assets/images/building-with-purpose.jpg';
@@ -85,10 +86,10 @@ const trackCount = (await getTracks()).length;
 				hardware flows, automate chip design methodology, and share what I learn across code
 				and circuits. On YouTube, I teach VLSI one track at a time.
 			</p>
-			<div class="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start">
+			<div class="mt-9 flex flex-wrap items-center justify-center gap-x-3 gap-y-4 lg:justify-start">
 				<a
 					href="/vlsi"
-					class="group relative isolate flex h-20 w-full max-w-md items-center overflow-hidden rounded-2xl bg-text pr-32 pl-6 text-left shadow-xl shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:w-[24rem]"
+					class="group relative isolate flex h-20 w-full max-w-md items-center overflow-hidden rounded-2xl bg-text pr-32 pl-6 text-left shadow-xl shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:w-[22.5rem]"
 				>
 					<Picture
 						src={ctaArt}
@@ -110,6 +111,18 @@ const trackCount = (await getTracks()).length;
 							</span>
 						</span>
 						<span class="mt-0.5 block text-xs font-medium whitespace-nowrap text-canvas/80">{trackCount} tracks · videos + PDF notes</span>
+					</span>
+				</a>
+				<a
+					href={`/practice/${PROBLEMS[0].id}/`}
+					class="group flex h-20 items-center gap-2.5 rounded-2xl border border-text/10 bg-surface pr-3.5 pl-3.5 text-left shadow-lg shadow-primary/10 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+					title={`${PROBLEMS.length} Verilog problems and a playground, running in your browser`}
+				>
+					<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-canvas transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" /></svg>
+					</span>
+					<span class="font-display text-base leading-tight font-bold text-text group-hover:text-primary">
+						Practice<br />Verilog <span aria-hidden="true" class="inline-block text-primary transition-transform group-hover:translate-x-0.5">→</span>
 					</span>
 				</a>
 				<a

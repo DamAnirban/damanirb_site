@@ -109,7 +109,20 @@
 .practice .sidebar-toggle:hover { color: var(--primary); background: #00607812; }
 .practice .sidebar-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .practice .sidebar-toggle .chev { transition: transform 0.18s ease; transform-origin: 14px 12px; }
-.practice .sidebar-list { overflow: auto; padding: 0 10px 16px; }
+.practice .sidebar-list { flex: 1; min-height: 0; overflow: auto; padding: 0 10px 16px; }
+
+/* Reserved ad slot at the bottom of the sidebar: a fixed size, so an ad
+   loading later doesn't move anything. Shows a house promo for now. */
+.practice .sb-ad { flex-shrink: 0; height: 200px; margin: 0 10px 12px; border-radius: 10px; border: 1px dashed #0e212633; overflow: hidden; }
+.practice .sb-ad-house { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; height: 100%; padding: 14px;
+  color: inherit; background: linear-gradient(160deg, #fff 0%, #fdf1ef 100%); transition: background 0.15s; }
+.practice .sb-ad-house:hover .sb-ad-cta { text-decoration: underline; }
+.practice .sb-ad-house:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.practice .sb-ad-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.practice .sb-ad-title { font-family: var(--font-display, inherit); font-size: 15px; font-weight: 700; line-height: 1.25; }
+.practice .sb-ad-text { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.practice .sb-ad-cta { margin-top: auto; font-size: 13px; font-weight: 600; color: var(--primary); }
+@media (max-height: 760px) { .practice .sb-ad { display: none; } }
 
 /* Sections. */
 .practice .sb-group { padding: 14px 0 6px; }
@@ -147,7 +160,7 @@
 .practice .sb-rail { display: none; }
 .practice .sidebar.collapsed { width: 52px; }
 .practice .sidebar.collapsed .sidebar-head { justify-content: center; padding: 12px 0 10px; }
-.practice .sidebar.collapsed :is(.sb-brand, .sidebar-list) { display: none; }
+.practice .sidebar.collapsed :is(.sb-brand, .sidebar-list, .sb-ad) { display: none; }
 .practice .sidebar.collapsed .chev { transform: scaleX(-1); }
 .practice .sidebar.collapsed .sb-rail { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px; }
 .practice .sb-rail-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 0; background: none;
@@ -273,6 +286,8 @@
 .practice.dark .sb-group-title { color: #e6eef0; }
 .practice.dark .sb-progress { background: #ffffff14; }
 .practice.dark .sb-tile { background: #0f2328; box-shadow: none; }
+.practice.dark .sb-ad { border-color: #ffffff26; }
+.practice.dark .sb-ad-house { background: linear-gradient(160deg, #0f2328 0%, #142a30 100%); }
 .practice.dark .sb-tile:hover { box-shadow: 0 3px 10px #00000055; }
 .practice.dark .sidebar ol a:hover { background: #ffffff0d; }
 .practice.dark .sidebar ol a[aria-current="page"] { background: #0f2328; box-shadow: inset 3px 0 0 var(--primary); }
@@ -304,6 +319,7 @@
   .practice .sidebar.collapsed .sidebar-head { justify-content: space-between; align-items: center; padding: 10px 10px 10px 16px; border-bottom: 0; }
   .practice .sidebar.collapsed .sb-brand { display: flex; }
   .practice .sidebar.collapsed .sb-rail { display: none; }
+  .practice .sb-ad { display: none; }
   .practice .sidebar .chev { transform: rotate(-90deg); }
   .practice .sidebar.collapsed .chev { transform: rotate(90deg); }
   .practice .workspace { grid-template-rows: auto 380px auto; }
