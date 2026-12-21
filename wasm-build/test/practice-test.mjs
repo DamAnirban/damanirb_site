@@ -136,13 +136,13 @@ await browser.close();
 server.close();
 
 const checks = [
-  ['1. correct counter: all 8 tests PASS', out.correct.pass === 8 && out.correct.fail === 0 && /All 8 tests passed/.test(out.correct.text)],
+  ['1. correct counter: all 12 tests PASS', out.correct.pass === 12 && out.correct.fail === 0 && /All 12 tests passed/.test(out.correct.text)],
   ['2. off-by-one bug: the right tests FAIL with expected vs got', out.bug.fail > 0 && /expected q = \d+, got q = \d+/.test(out.bug.text) && /Test 1: reset clears the counter/.test(out.bug.text)],
   ['3. syntax error: compile error with line number, marked in editor', /Compile error/.test(out.syntax.text) && /Line \d+/.test(out.syntax.text) && out.syntax.lintErrors > 0],
   ['3b. wrong module name: testbench error + hint', /named counter/.test(out.wrongName.text)],
-  ['4. initial forever #1 with testbench $finish: completes', out.foreverDelay.pass === 8],
+  ['4. initial forever #1 with testbench $finish: completes', out.foreverDelay.pass === 12],
   ['4. zero-delay loop: times out cleanly at ~10 s, UI recovers', /Stopped after 10 seconds/.test(out.hang.text) && out.hang.runEnabled && !out.hang.stopEnabled && out.hang.seconds < 12],
-  ['4. next run works after the timeout', out.afterHang.pass === 8],
+  ['4. next run works after the timeout', out.afterHang.pass === 12],
   ['Stop button ends a running simulation', out.stopButtonEnabledWhileRunning && /^Stopped\.$/.test(out.stop.trim())],
   ['5. VCD offered as a download and valid', out.vcd?.valid === true && out.vcd.name === 'waves.vcd'],
   ['6. reload: controlled by Service Worker, zero .wasm requests', out.reload.controlled && out.reload.newWasmRequests === 0],

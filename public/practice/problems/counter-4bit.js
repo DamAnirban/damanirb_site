@@ -91,17 +91,21 @@ endmodule
     // Inputs change on falling edges; q is checked on falling edges.
     @(negedge clk);
 
-    restart;                                    check(1, 0, "reset clears the counter");
-    restart; en = 1; edges(1);                  check(2, 1, "counts up on the first enabled clock edge");
-    restart; en = 1; edges(5);                  check(3, 5, "keeps counting while en = 1");
-    restart; en = 1; edges(3); en = 0; edges(3); check(4, 3, "holds its value while en = 0");
+    restart;                                     check(1, 0, "reset clears the counter");
+    restart; en = 1; edges(1);                   check(2, 1, "counts up on the first enabled clock edge");
+    restart; en = 1; edges(5);                   check(3, 5, "keeps counting while en = 1");
+    restart; en = 1; edges(10);                  check(4, 10, "counts past 7 (uses all 4 bits)");
+    restart; en = 1; edges(15);                  check(5, 15, "reaches 15");
+    restart; en = 1; edges(16);                  check(6, 0, "wraps from 15 back to 0");
+    restart; en = 1; edges(17);                  check(7, 1, "keeps counting after the wrap");
+    restart; en = 1; edges(3); en = 0; edges(3);  check(8, 3, "holds its value while en = 0");
+    restart; en = 1; edges(15); en = 0; edges(2); check(9, 15, "holds at 15 while en = 0 (no early wrap)");
     restart; en = 1; edges(2); en = 0; edges(1);
-             en = 1; edges(1);                  check(5, 3, "resumes counting when en returns to 1");
-    restart; en = 1; edges(16);                 check(6, 0, "wraps from 15 back to 0");
+             en = 1; edges(1);                   check(10, 3, "resumes counting when en returns to 1");
     restart; en = 1; edges(2);
-    #2 rst = 1;                                 // between clock edges
-    #1                                          check(7, 2, "reset waits for the clock edge (synchronous)");
-    restart; en = 1; edges(2); rst = 1; edges(1); check(8, 0, "reset wins over enable");
+    #2 rst = 1;                                  // between clock edges
+    #1                                           check(11, 2, "reset waits for the clock edge (synchronous)");
+    restart; en = 1; edges(2); rst = 1; edges(1); check(12, 0, "reset wins over enable");
 
     $display("SUMMARY %0d/%0d", passed, total);
     $finish;
