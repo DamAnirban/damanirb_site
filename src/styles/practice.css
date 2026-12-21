@@ -1,0 +1,360 @@
+/* Verilog practice page (src/pages/practice/index.astro). Scoped under
+   .practice because the results, errors and statement are built by
+   public/practice/app.js, so Tailwind classes can't reach them.
+   Colors use the site tokens from global.css (with fallbacks); pass/fail
+   greens and reds are AA on their light fills. */
+.practice {
+  --line: #e8dcd8;
+  --muted: rgb(14 33 38 / 0.75);
+  --pass: #166534;
+  --pass-bg: #ecfdf3;
+  --fail: #9f1239;
+  --fail-bg: #fff1f2;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --primary: var(--color-primary, #006078);
+  --canvas: var(--color-canvas, #fdf7f5);
+  --blush: var(--color-blush, #ffd4d1);
+  --secondary: var(--color-secondary, #82bac4);
+}
+.practice code, .practice kbd, .practice pre { font-family: var(--mono); }
+.practice code { font-size: 0.9em; background: #00607810; padding: 0.1em 0.35em; border-radius: 4px; }
+
+/* Desktop: problem | editor + results, filling the viewport under the nav. */
+.practice .layout { display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; gap: 8px; min-height: 0; flex: 1; }
+.practice .panel { min-height: 0; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.practice .problem { overflow: auto; padding: 20px 24px; }
+
+.practice .statement { font-size: 15px; line-height: 1.65; color: rgb(14 33 38 / 0.9); }
+.practice .statement p { margin: 0 0 10px; }
+.practice .statement ul { list-style: disc; padding-left: 20px; margin: 0 0 10px; }
+.practice .statement li { margin: 2px 0; }
+.practice .statement h2 { margin: 20px 0 8px; font-family: var(--font-display, inherit); font-weight: 600; font-size: 16px; color: var(--color-text, #0e2126); }
+.practice .statement table { border-collapse: collapse; font-size: 14px; margin: 4px 0; }
+.practice .statement th, .practice .statement td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+.practice .statement thead th, .practice .statement thead td { background: var(--canvas); }
+.practice .statement .wave td { text-align: center; font-family: var(--mono); min-width: 2.2em; }
+.practice .hint { margin-top: 20px; background: var(--canvas); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+.practice .hint summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+.practice .hint p { margin: 8px 0 4px; }
+
+.practice .workspace { display: grid; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); overflow: hidden; }
+.practice .toolbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.practice .filename { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.practice .spacer { flex: 1; }
+.practice .btn, .practice .btn-text { font: inherit; font-size: 14px; cursor: pointer; border-radius: 9999px; white-space: nowrap; }
+.practice .btn { padding: 6px 16px; border: 1px solid transparent; font-weight: 600; }
+.practice .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.practice .btn-primary { background: var(--primary); color: #fff; }
+.practice .btn-primary:hover:not(:disabled) { background: #004e62; }
+.practice .btn-secondary { background: #fff; color: var(--color-text, #0e2126); border-color: var(--line); }
+.practice .btn-secondary:hover:not(:disabled) { border-color: var(--secondary); }
+.practice .btn .shortcut { font-size: 11px; font-weight: 500; opacity: 0.8; margin-left: 4px; }
+.practice .btn kbd { font: inherit; }
+.practice .btn-text { background: none; border: 0; color: var(--muted); padding: 4px 6px; }
+.practice .btn-text:hover { color: var(--primary); text-decoration: underline; }
+.practice :is(.btn, .btn-text, .errors button, .hint summary):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.practice .editor { min-height: 0; overflow: hidden; border-bottom: 1px solid var(--line); }
+
+.practice .output { display: flex; flex-direction: column; min-height: 0; overflow: auto; padding: 12px 16px; }
+.practice .output-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.practice .muted { color: var(--muted); }
+
+.practice .sim-status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.practice .sim-status[data-state="ready"] { color: var(--pass); }
+.practice .sim-status[data-state="error"] { color: var(--fail); display: block; }
+.practice .sim-status a { color: var(--primary); text-decoration: underline; }
+.practice .sim-status-bar { width: 120px; height: 6px; accent-color: var(--primary); }
+.practice .sim-status-detail { color: var(--muted); }
+
+.practice .results { margin-top: 8px; font-size: 14px; }
+.practice .summary { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; font-weight: 700; font-size: 16px; }
+.practice .summary.pass { color: var(--pass); }
+.practice .summary.fail { color: var(--fail); }
+.practice .summary .meta { font-weight: 400; font-size: 13px; color: var(--muted); }
+.practice .tests { display: grid; gap: 4px; }
+.practice .tests li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 8px; }
+.practice .tests li.pass { background: var(--pass-bg); }
+.practice .tests li.fail { background: var(--fail-bg); }
+.practice .badge { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 999px; color: #fff; }
+.practice .pass .badge { background: var(--pass); }
+.practice .fail .badge { background: var(--fail); }
+.practice .tests .detail { display: block; font-family: var(--mono); font-size: 12.5px; color: var(--fail); }
+.practice .errors { display: grid; gap: 4px; }
+.practice .errors li { background: var(--fail-bg); border-radius: 8px; padding: 6px 10px; font-family: var(--mono); font-size: 13px; }
+.practice .errors button { font: inherit; color: var(--fail); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; font-weight: 600; }
+.practice .results > p + p, .practice .results > ul + p { margin-top: 8px; }
+.practice .notice { padding: 8px 12px; border-radius: 8px; background: var(--blush); }
+.practice .actions { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+.practice .raw { margin-top: 12px; }
+.practice .raw summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.practice .raw pre { margin: 6px 0 0; padding: 10px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px;
+  font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
+
+/* Scrollbars in every practice pane: thin, rounded, no track, no arrow
+   buttons, a little stronger on hover. Chrome and Safari use the ::-webkit
+   styles; Firefox uses the standard properties. The standard ones are kept
+   to Firefox because in Chrome they override the ::-webkit styles and bring
+   back the arrow buttons. */
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar { width: 8px; height: 8px; }
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-track,
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-corner { background: transparent; }
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-button { display: none; }
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-thumb {
+  background: #0e212629; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller):hover::-webkit-scrollbar-thumb { background-color: #0e212659; }
+.practice.dark :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-thumb { background-color: #ffffff26; }
+.practice.dark :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller):hover::-webkit-scrollbar-thumb { background-color: #ffffff4d; }
+@supports (-moz-appearance: none) {
+  .practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller) { scrollbar-width: thin; scrollbar-color: #0e212633 transparent; }
+  .practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller):hover { scrollbar-color: #0e212659 transparent; }
+  .practice.dark :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller) { scrollbar-color: #ffffff26 transparent; }
+  .practice.dark :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller):hover { scrollbar-color: #ffffff4d transparent; }
+}
+
+/* Practice sidebar (src/components/practice/ProblemSidebar.astro): a flat
+   column flush with the screen's left edge, not a card like the two panels.
+   Header "Practice", then two sections: Playground (a tile) and Problems. */
+.practice .sidebar { flex-shrink: 0; width: 244px; display: flex; flex-direction: column; min-height: 0;
+  background: #f5ece8; border-right: 1px solid var(--line); transition: width 0.18s ease; }
+.practice .sidebar-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 16px 10px 14px 16px;
+  border-bottom: 1px solid var(--line); }
+.practice .sb-brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: inherit; }
+.practice .sb-eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--font-display, inherit); font-size: 13px; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--primary); white-space: nowrap; }
+.practice .sb-dash { width: 18px; height: 2px; border-radius: 2px; background: var(--color-coral, #e37c78); }
+.practice .sb-tagline { font-size: 12px; color: var(--muted); padding-left: 26px; white-space: nowrap; }
+.practice .sb-brand:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.practice .sidebar-toggle { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px;
+  border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.practice .sidebar-toggle:hover { color: var(--primary); background: #00607812; }
+.practice .sidebar-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.practice .sidebar-toggle .chev { transition: transform 0.18s ease; transform-origin: 14px 12px; }
+.practice .sidebar-list { flex: 1; min-height: 0; overflow: auto; padding: 0 10px 16px; }
+
+/* Reserved ad slot at the bottom of the sidebar: a fixed size, so an ad
+   loading later doesn't move anything. Shows a house promo for now. */
+.practice .sb-ad { flex-shrink: 0; height: 96px; margin: 8px 10px 12px; border-radius: 10px; border: 1px dashed #0e212633; overflow: hidden; }
+.practice .sb-ad-house { display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 100%; padding: 10px 12px;
+  color: inherit; background: linear-gradient(160deg, #fff 0%, #fdf1ef 100%); }
+.practice .sb-ad-house:hover .sb-ad-cta { text-decoration: underline; }
+.practice .sb-ad-house:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.practice .sb-ad-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.practice .sb-ad-row { display: flex; align-items: center; gap: 10px; }
+.practice .sb-ad-row svg { flex-shrink: 0; }
+.practice .sb-ad-title { display: block; font-family: var(--font-display, inherit); font-size: 14px; font-weight: 700; line-height: 1.25; }
+.practice .sb-ad-cta { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--primary); }
+@media (max-height: 680px) { .practice .sb-ad { display: none; } }
+
+/* Sections. */
+.practice .sb-group { padding: 14px 0 6px; }
+.practice .sb-group + .sb-group { border-top: 1px solid var(--line); }
+.practice .sb-group-title { display: flex; align-items: center; gap: 7px; padding: 0 6px 8px; font-family: var(--font-display, inherit);
+  font-size: 14px; font-weight: 700; color: var(--color-text, #0e2126); }
+.practice .sb-group-title svg { color: var(--primary); flex-shrink: 0; }
+.practice .sb-progress { margin-left: auto; font-family: var(--font, inherit); font-size: 11px; font-weight: 600; color: var(--muted);
+  background: #0e21260d; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.practice .sb-group-sub { margin: -4px 6px 4px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+
+/* Playground tile: clearly a button. */
+.practice .sb-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: inherit;
+  background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 2px #0e21260f; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.practice .sb-tile:hover { border-color: var(--secondary); box-shadow: 0 3px 10px #0e21261a; transform: translateY(-1px); }
+.practice .sb-tile[aria-current="page"] { border-color: var(--primary); box-shadow: inset 3px 0 0 var(--primary); transform: none; }
+.practice .sb-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.practice .sb-tile-title { font-size: 14px; font-weight: 600; color: var(--primary); }
+.practice .sb-tile[aria-current="page"] .sb-tile-title { color: inherit; }
+.practice .sb-tile-sub { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.practice .sb-tile-arrow { margin-left: auto; font-size: 16px; color: var(--primary); transition: transform 0.15s; }
+.practice .sb-tile:hover .sb-tile-arrow { transform: translateX(2px); }
+.practice .sb-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Problem topics and rows. */
+.practice .sidebar-section { margin-top: 8px; }
+.practice .sidebar-section h3 { padding: 4px 6px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.practice .sidebar ol a { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 6px; font-size: 14px; line-height: 1.3; color: inherit; }
+.practice .sidebar ol a:hover { background: #0e21260a; }
+.practice .sidebar ol a[aria-current="page"] { background: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--primary), 0 1px 2px #0e212614; }
+.practice .sidebar ol a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+/* Collapsed: a slim rail with the toggle and one icon per section. */
+.practice .sb-rail { display: none; }
+.practice .sidebar.collapsed { width: 52px; }
+.practice .sidebar.collapsed .sidebar-head { justify-content: center; padding: 12px 0 10px; }
+.practice .sidebar.collapsed :is(.sb-brand, .sidebar-list, .sb-ad) { display: none; }
+.practice .sidebar.collapsed .chev { transform: scaleX(-1); }
+.practice .sidebar.collapsed .sb-rail { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px; }
+.practice .sb-rail-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 0; background: none;
+  color: var(--muted); cursor: pointer; }
+.practice .sb-rail-btn:hover { color: var(--primary); background: #00607812; }
+.practice .sb-rail-btn:is([aria-current="page"], .current) { color: var(--primary); background: #fff; box-shadow: 0 1px 2px #0e212614; }
+.practice .sb-rail-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+.practice .tick { width: 14px; height: 14px; border-radius: 999px; border: 2px solid #0e212626; position: relative; }
+.practice .solved .tick { background: var(--pass); border-color: var(--pass); }
+.practice .solved .tick::after { content: ""; position: absolute; left: 3px; top: 0px; width: 4px; height: 7px;
+  border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.practice a:not(.solved) .solved-label { display: none; }
+.practice .level { font-size: 10px; font-weight: 700; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 999px; }
+.practice .level-easy { color: #166534; background: #ecfdf3; }
+.practice .level-medium { color: #92400e; background: #fff7e6; }
+.practice .level-hard { color: #9f1239; background: #fff1f2; }
+
+/* Playground: editor (with file tabs) | output. */
+.practice .layout.playground { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); }
+.practice .pg-editor { display: flex; flex-direction: column; }
+.practice .pg-editor .editor { flex: 1; min-height: 0; }
+.practice .share-btn { display: inline-flex; align-items: center; gap: 5px; }
+.practice .pg-banner { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--line);
+  background: #eef7f9; font-size: 13px; }
+.practice .pg-banner[hidden] { display: none; }
+.practice .pg-banner > p { flex: 1; margin: 3px 0; }
+.practice .share-box { flex-direction: column; align-items: stretch; gap: 4px; }
+.practice .share-box > p { margin: 0; font-size: 12px; }
+.practice .share-row { display: flex; align-items: center; gap: 8px; }
+.practice .share-url { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+  font-family: var(--mono); font-size: 12px; color: #0e2126; }
+.practice .share-url:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.practice .share-status { font-size: 12px; white-space: nowrap; }
+.practice .banner-close { width: 26px; height: 26px; flex-shrink: 0; border: 0; border-radius: 6px; background: none; cursor: pointer;
+  color: var(--muted); font-size: 16px; line-height: 1; }
+.practice .banner-close:hover { background: #0e21260f; }
+.practice .btn-link { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-weight: 600; color: var(--primary); text-decoration: underline; }
+.practice :is(.banner-close, .btn-link):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.practice .pg-editor .editor { border-bottom: 0; }
+.practice .top-field { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.practice .top-field input { width: 96px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent;
+  font-family: var(--mono); font-size: 13px; color: inherit; }
+.practice .top-field input:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.practice .pg-editor .toolbar { flex-wrap: wrap; row-gap: 6px; }
+.practice .tabbar { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); background: var(--canvas); min-width: 0; }
+.practice .run-buttons { display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 8px; flex-shrink: 0; }
+.practice .tabs { display: flex; overflow-x: auto; min-width: 0; min-height: 36px; } /* tabs render after load: reserve their height (no layout shift) */
+.practice .tab { display: flex; align-items: center; border-right: 1px solid var(--line); flex-shrink: 0; }
+.practice .tab.active { background: #fff; box-shadow: inset 0 -2px 0 var(--primary); }
+.practice .tab-name { display: flex; align-items: center; gap: 6px; padding: 7px 4px 7px 12px; border: 0; background: none; cursor: pointer;
+  font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.practice .tab.active .tab-name { color: inherit; font-weight: 600; }
+.practice .tab:only-child .tab-name { padding-right: 12px; }
+.practice .tab.data .tab-name { font-style: italic; }
+.practice .tab-errors { min-width: 16px; padding: 0 4px; border-radius: 999px; background: var(--fail); color: #fff; font-size: 10px; font-weight: 700; font-style: normal; }
+.practice .tab-close { width: 24px; height: 24px; margin-right: 5px; border: 0; border-radius: 6px; background: none; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; }
+.practice .tab-close:hover { background: #0e21260f; color: var(--fail); }
+.practice .tab-input { width: 140px; margin: 4px 6px; padding: 3px 6px; border: 1px solid var(--primary); border-radius: 6px; background: #fff;
+  font-family: var(--mono); font-size: 13px; color: #0e2126; }
+.practice .tab-add { padding: 0 14px; border: 0; background: none; cursor: pointer; font-size: 18px; color: var(--muted); flex-shrink: 0; }
+.practice .tab-add:hover { color: var(--primary); }
+.practice :is(.tab-name, .tab-close, .tab-add):focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.practice .pg-output { display: flex; flex-direction: column; gap: 8px; }
+.practice .pg-problems:empty, .practice .actions:empty { display: none; }
+.practice .pg-problems li.warning { background: #fff7e6; }
+.practice .pg-problems li.warning button { color: #92400e; }
+.practice .pg-problems li.tip { background: none; padding: 2px 0; font-family: inherit; color: var(--muted); }
+.practice .pg-log { flex: 1; min-height: 160px; margin: 0; padding: 10px 12px; overflow: auto; background: var(--canvas);
+  border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.practice .pg-log:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.practice .pg-log:empty::before { content: "Logs appear here."; color: var(--muted); }
+.practice .pg-log .err { color: var(--fail); }
+
+/* Previous / next problem, under the statement. */
+.practice .prev-next { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+.practice .prev-next a { display: flex; flex-direction: column; font-size: 14px; font-weight: 600; color: var(--primary); }
+.practice .prev-next a span { font-size: 12px; font-weight: 400; }
+.practice .prev-next a.next { text-align: right; margin-left: auto; }
+.practice .prev-next a:hover { text-decoration: underline; }
+
+/* Theme switch: a small round slider. Knob left with a sun = light,
+   knob right with a moon = dark (the default). */
+.practice .theme-switch { position: relative; flex-shrink: 0; width: 44px; height: 24px; padding: 0; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: #e9dfdb; transition: background 0.2s ease, border-color 0.2s ease; }
+.practice .theme-knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: #b45309; box-shadow: 0 1px 3px #0e212640; transition: transform 0.2s ease, color 0.2s ease; }
+.practice .theme-switch:hover { border-color: var(--secondary); }
+.practice .theme-switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.practice .icon-moon { display: none; }
+.practice.dark .theme-switch { background: #0e7490; border-color: #0e7490; }
+.practice.dark .theme-knob { transform: translateX(20px); background: #0b1a1e; color: #5fd4ee; }
+.practice.dark .icon-moon { display: block; }
+.practice.dark .icon-sun { display: none; }
+@media (prefers-reduced-motion: reduce) { .practice :is(.theme-switch, .theme-knob) { transition: none; } }
+
+/* Dark mode: the two panels go dark; the page around them stays the site's. */
+.practice.dark {
+  --line: #21383e;
+  --muted: rgb(230 238 240 / 0.72);
+  --pass: #4ade80;
+  --pass-bg: #0f2e22;
+  --fail: #fda4af;
+  --fail-bg: #3a1622;
+  --primary: #5fd4ee;
+  --canvas: #0f2227;
+  --blush: #3b2a2a;
+  --secondary: #3b6670;
+}
+.practice.dark .panel { background: #0b1a1e; color: #e6eef0; border-color: var(--line); }
+.practice.dark .panel :is(.text-text, h1, h2) { color: #e6eef0; }
+.practice.dark .panel .text-primary { color: var(--primary); }
+.practice.dark .panel [class*="text-text/"] { color: var(--muted); }
+.practice.dark .statement { color: rgb(230 238 240 / 0.9); }
+.practice.dark .statement h2 { color: #e6eef0; }
+.practice.dark .panel code { background: #ffffff14; }
+.practice.dark .btn-primary { background: #0e7490; }
+.practice.dark .btn-primary:hover:not(:disabled) { background: #0891b2; }
+.practice.dark .btn-secondary { background: transparent; color: #e6eef0; }
+.practice.dark .notice { color: #ffe4e1; }
+.practice.dark .pass .badge, .practice.dark .fail .badge { color: #0b1a1e; }
+.practice.dark .sim-status-bar { accent-color: #5fd4ee; }
+.practice.dark .sidebar { background: #08161a; color: #e6eef0; }
+.practice.dark .sb-group-title { color: #e6eef0; }
+.practice.dark .sb-progress { background: #ffffff14; }
+.practice.dark .sb-tile { background: #0f2328; box-shadow: none; }
+.practice.dark .sb-ad { border-color: #ffffff26; }
+.practice.dark .sb-ad-house { background: linear-gradient(160deg, #0f2328 0%, #142a30 100%); }
+.practice.dark .sb-tile:hover { box-shadow: 0 3px 10px #00000055; }
+.practice.dark .sidebar ol a:hover { background: #ffffff0d; }
+.practice.dark .sidebar ol a[aria-current="page"] { background: #0f2328; box-shadow: inset 3px 0 0 var(--primary); }
+.practice.dark .sb-rail-btn:is([aria-current="page"], .current) { background: #0f2328; box-shadow: none; }
+.practice.dark .tick { border-color: #ffffff33; }
+.practice.dark .tab.active { background: #0b1a1e; }
+.practice.dark .pg-banner { background: #0f2a30; }
+.practice.dark .share-url { background: #0b1a1e; color: #e6eef0; }
+.practice.dark .banner-close:hover { background: #ffffff14; }
+.practice.dark .tab-close:hover { background: #ffffff14; }
+.practice.dark .tab-input { background: #0f2227; color: #e6eef0; }
+.practice.dark .pg-problems li.warning { background: #3a2a0f; }
+.practice.dark .pg-problems li.warning button { color: #fcd34d; }
+.practice.dark .level-easy { color: #86efac; background: #0f2e22; }
+.practice.dark .level-medium { color: #fcd34d; background: #3a2a0f; }
+.practice.dark .level-hard { color: #fda4af; background: #3a1622; }
+.practice.dark .solved .tick::after { border-color: #0b1a1e; }
+
+/* Below lg: stack everything, normal page scrolling. */
+/* Laptop widths: narrower sidebar. */
+@media (max-width: 1279.98px) {
+  .practice .sidebar:not(.collapsed) { width: 224px; }
+}
+
+@media (max-width: 1023.98px) {
+  .practice .layout { grid-template-columns: 1fr; }
+  /* The sidebar becomes a full-width bar above the page. */
+  .practice .sidebar, .practice .sidebar.collapsed, .practice .sidebar:not(.collapsed) { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .practice .sidebar.collapsed .sidebar-head { justify-content: space-between; align-items: center; padding: 10px 10px 10px 16px; border-bottom: 0; }
+  .practice .sidebar.collapsed .sb-brand { display: flex; }
+  .practice .sidebar.collapsed .sb-rail { display: none; }
+  .practice .sb-ad { display: none; }
+  .practice .sidebar .chev { transform: rotate(-90deg); }
+  .practice .sidebar.collapsed .chev { transform: rotate(90deg); }
+  .practice .workspace { grid-template-rows: auto 380px auto; }
+  .practice .output { overflow: visible; }
+  .practice .btn .shortcut { display: none; }
+  .practice .filename { display: none; }
+  .practice .layout.playground { grid-template-columns: 1fr; }
+  .practice .tabbar { flex-wrap: wrap; }
+  .practice .run-buttons { width: 100%; justify-content: flex-end; border-top: 1px solid var(--line); }
+  .practice .pg-editor .editor { flex: none; height: 420px; }
+  .practice .toolbar { flex-wrap: wrap; }
+  .practice .pg-log { max-height: 60vh; }
+  .practice .toolbar { gap: 6px; padding: 8px; }
+  .practice .btn { padding: 6px 12px; }
+}

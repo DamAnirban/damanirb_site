@@ -1,0 +1,105 @@
+---
+// One Verilog practice problem (/practice/<id>/). The statement is rendered
+// here; the editor, simulator and results are run by public/practice/app.js
+// (plain ES modules served as-is, with the WebAssembly simulator in
+// public/practice/sim/), which reads the problem's code fields from
+// #problem-data. See wasm-build/README.md.
+import Layout from '../../layouts/Layout.astro';
+import ProblemSidebar from '../../components/practice/ProblemSidebar.astro';
+import ThemeSwitch from '../../components/practice/ThemeSwitch.astro';
+import { PROBLEMS } from '../../data/practice/index.js';
+import '../../styles/practice.css';
+
+export function getStaticPaths() {
+	return PROBLEMS.map((problem, i) => ({
+		params: { id: problem.id },
+		props: { problem, number: i + 1, prev: PROBLEMS[i - 1], next: PROBLEMS[i + 1] },
+	}));
+}
+
+const { problem, number, prev, next } = Astro.props;
+// Escape "<" so the JSON can't close the <script> element it lives in.
+const data = JSON.stringify({
+	id: problem.id,
+	module: problem.module,
+	ports: problem.ports,
+	output: problem.output,
+	starter: problem.starter,
+	testbench: problem.testbench,
+	top: problem.top,
+}).replaceAll('<', '\\u003c');
+---
+
+<Layout
+	title={`${problem.title} - Verilog Practice - Anirban Dam`}
+	description={`${problem.title}: a Verilog practice problem. ${problem.summary} Solve it in your browser against a testbench.`}
+>
+	<Fragment slot="head">
+		<link rel="modulepreload" href="/practice/vendor/editor-v3.js" />
+	</Fragment>
+	<section id="practice" class="practice flex flex-col lg:h-[calc(100dvh-73px)] lg:min-h-[36rem] lg:flex-row">
+		<script is:inline>
+			// Dark by default; light only if chosen. Applied before paint, so there's no flash.
+			(() => {
+				let t = null;
+				try { t = localStorage.getItem('practice:theme'); } catch {}
+				if (t !== 'light') document.getElementById('practice').classList.add('dark');
+			})();
+		</script>
+		<ProblemSidebar current={problem.id} />
+
+		<div class="practice-main flex min-w-0 flex-1 flex-col gap-2 px-2 pt-2 pb-3">
+		<p class="rounded-xl bg-blush px-4 py-2.5 text-sm text-text lg:hidden">The editor works best on a desktop or laptop.</p>
+
+		<div class="layout">
+			<section class="panel problem" aria-labelledby="problem-title">
+				<p class="flex items-center gap-3 font-display text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+					<span class="h-0.5 w-6 rounded-full bg-coral" aria-hidden="true"></span>
+					Problem {number} of {PROBLEMS.length}
+					<span class="rounded-full border border-secondary px-2 py-px text-[10px] tracking-wider">Beta</span>
+				</p>
+				<h1 id="problem-title" class="mt-2 font-display text-2xl font-bold tracking-tight text-text">{problem.title}</h1>
+				<p class="mt-1 mb-4 text-sm text-text/75">{problem.topic} · {problem.difficulty}</p>
+				<div class="statement" set:html={problem.statement} />
+				<nav class="prev-next" aria-label="More problems">
+					{prev ? <a href={`/practice/${prev.id}/`}><span class="muted">← Previous</span>{prev.title}</a> : <span />}
+					{next && <a href={`/practice/${next.id}/`} class="next"><span class="muted">Next →</span>{next.title}</a>}
+				</nav>
+			</section>
+
+			<section class="panel workspace" aria-label="Code and results">
+				<div class="toolbar">
+					<span class="filename">design.v</span>
+					<button type="button" id="reset-code" class="btn-text">Reset code</button>
+					<span class="spacer"></span>
+					<ThemeSwitch />
+					<button type="button" id="stop" class="btn btn-secondary" disabled>Stop</button>
+					<button type="button" id="run" class="btn btn-primary">Run <span class="shortcut"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></button>
+				</div>
+				<div id="editor" class="editor"></div>
+
+				<aside class="output" aria-labelledby="output-title">
+					<div class="output-head">
+						<h2 id="output-title" class="font-display text-base font-semibold text-text">Results</h2>
+						<div id="sim-status" class="sim-status" data-state="loading"><span class="sim-status-label">Loading simulator…</span></div>
+					</div>
+					<div id="results" class="results" aria-live="polite">
+						<p class="muted">Write your <code>{problem.module}</code> module, then press <strong>Run</strong>. Your code runs against a testbench right here in your browser.</p>
+					</div>
+					<details id="raw" class="raw" hidden>
+						<summary>Raw log</summary>
+						<pre id="raw-log"></pre>
+					</details>
+				</aside>
+			</section>
+		</div>
+
+		<p class="shrink-0 text-xs text-text/75">
+			Runs entirely in your browser. Your code never leaves your machine, and it's saved only in this browser.
+		</p>
+		</div>
+	</section>
+
+	<script is:inline type="application/json" id="problem-data" set:html={data} />
+	<script is:inline type="module" src="/practice/app.js"></script>
+</Layout>

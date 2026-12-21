@@ -5,7 +5,9 @@ import CircuitTraces from '../components/CircuitTraces.astro';
 import Workbench from '../components/Workbench.astro';
 import { getEntry } from 'astro:content';
 import { formatDate, getPosts, getTracks } from '../lib/content';
+import { PROBLEMS } from '../data/practice/index.js';
 import ctaArt from '../assets/images/cta-roadmap.jpg';
+import practiceArt from '../assets/images/cta-practice.jpg';
 import portrait from '../assets/images/anirban-dam-hero.png';
 import purposeImage from '../assets/images/building-with-purpose.jpg';
 
@@ -59,7 +61,7 @@ const trackCount = (await getTracks()).length;
 	description="Anirban Dam is a VLSI & Emulation Engineer and robotics hobbyist who designs hardware flows, automates chip design methodology, and shares what he learns across code, circuits, and content."
 >
 	<!-- Hero -->
-	<section class="mx-auto flex max-w-5xl flex-col-reverse items-center gap-12 px-6 pt-12 pb-12 sm:pt-20 sm:pb-16 lg:flex-row lg:gap-16">
+	<section class="mx-auto flex max-w-5xl flex-col-reverse items-center gap-12 px-6 pt-8 pb-12 sm:pt-10 sm:pb-16 lg:flex-row lg:gap-16">
 		<div class="flex-1 text-center lg:text-left">
 			<p class="inline-flex items-center gap-2 rounded-full border border-secondary/60 bg-surface py-1.5 pr-4 pl-2 text-sm font-medium text-text/90 shadow-sm">
 				<span class="relative flex h-2.5 w-2.5" aria-hidden="true">
@@ -85,10 +87,10 @@ const trackCount = (await getTracks()).length;
 				hardware flows, automate chip design methodology, and share what I learn across code
 				and circuits. On YouTube, I teach VLSI one track at a time.
 			</p>
-			<div class="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start">
+			<div class="mt-9 flex flex-wrap items-center justify-center gap-x-3 gap-y-4 lg:justify-start">
 				<a
 					href="/vlsi"
-					class="group relative isolate flex h-20 w-full max-w-md items-center overflow-hidden rounded-2xl bg-text pr-32 pl-6 text-left shadow-xl shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:w-[24rem]"
+					class="group relative isolate flex h-20 w-full max-w-md items-center overflow-hidden rounded-2xl bg-text pr-32 pl-6 text-left shadow-xl shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas sm:w-[22.5rem]"
 				>
 					<Picture
 						src={ctaArt}
@@ -99,17 +101,42 @@ const trackCount = (await getTracks()).length;
 						class="absolute inset-y-0 right-0 -z-10 h-full w-52 object-cover object-[50%_8%] transition-transform duration-500 group-hover:scale-110"
 					/>
 					<span class="absolute inset-0 -z-10 bg-linear-to-r from-text from-40% via-text/40 via-60% to-transparent" aria-hidden="true"></span>
-					<span>
-						<span class="flex items-center gap-3 font-display text-lg font-bold whitespace-nowrap text-canvas">
-							Start learning VLSI
-							<span
-								class="flex h-10 w-10 items-center justify-center rounded-full bg-gold text-text shadow-[0_0_20px] shadow-gold/60 ring-4 ring-gold/25 transition duration-300 group-hover:scale-110 group-hover:shadow-gold"
-								aria-hidden="true"
-							>
-								<svg class="animate-nudge-r h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-							</span>
+					<!-- Arrow centred on the card (not on the title line), level with the Practice tile's arrow. -->
+					<span class="flex items-center gap-3">
+						<span>
+							<span class="block font-display text-lg font-bold whitespace-nowrap text-canvas">Start learning VLSI</span>
+							<span class="mt-0.5 block text-xs font-medium whitespace-nowrap text-canvas/80">{trackCount} tracks · videos + PDF notes</span>
 						</span>
-						<span class="mt-0.5 block text-xs font-medium whitespace-nowrap text-canvas/80">{trackCount} tracks · videos + PDF notes</span>
+						<span
+							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-text shadow-[0_0_20px] shadow-gold/60 ring-4 ring-gold/25 transition duration-300 group-hover:scale-110 group-hover:shadow-gold"
+							aria-hidden="true"
+						>
+							<svg class="animate-nudge-r h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+						</span>
+					</span>
+				</a>
+				<a
+					href={`/practice/${PROBLEMS[0].id}/`}
+					class="group relative isolate flex h-20 w-[9.5rem] items-center overflow-hidden rounded-2xl bg-text pl-4 text-left shadow-xl shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+					title={`${PROBLEMS.length} Verilog problems and a playground, running in your browser`}
+				>
+					<Picture
+						src={practiceArt}
+						formats={['avif', 'webp']}
+						alt=""
+						widths={[160, 320]}
+						sizes="160px"
+						class="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_50%] transition-transform duration-500 group-hover:scale-110"
+					/>
+					<span class="absolute inset-0 -z-10 bg-linear-to-r from-text/95 from-25% via-text/65 via-60% to-text/15" aria-hidden="true"></span>
+					<span class="flex items-center gap-2.5">
+						<span class="font-display text-base leading-tight font-bold text-canvas">Practice<br />Verilog</span>
+						<span
+							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-text shadow-[0_0_16px] shadow-gold/60 ring-4 ring-gold/25 transition duration-300 group-hover:scale-110 group-hover:shadow-gold"
+							aria-hidden="true"
+						>
+							<svg class="animate-nudge-r h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+						</span>
 					</span>
 				</a>
 				<a

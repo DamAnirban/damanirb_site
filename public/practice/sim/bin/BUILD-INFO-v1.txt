@@ -1,0 +1,5 @@
+icarus_repo=https://github.com/steveicarus/iverilog
+icarus_commit=1d2aa1b6fa0add7723c99d624a9df01d3dec9282
+emscripten=emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.6 (ce75e06884093bcefb86a6b8fd56a5d62a4cc245)
+patch_sha256=7ec42204beae0926d51a6ba2a9091a2b8a35d9cec9159f3d41d0e6d6bf3a109b
+built=2026-12-21T16:48:13Z

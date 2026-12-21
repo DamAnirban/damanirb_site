@@ -1,0 +1,11 @@
+{
+  "version": "v1",
+  "files": {
+    "ivlpp-v1.wasm": 100875,
+    "ivlpp-v1.mjs": 59990,
+    "ivl-v1.wasm": 1864874,
+    "ivl-v1.mjs": 66279,
+    "vvp-v1.wasm": 1188553,
+    "vvp-v1.mjs": 64852
+  }
+}

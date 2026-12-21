@@ -1,8 +1,11 @@
 ---
+import { PROBLEMS } from '../data/practice/index.js';
 // 'tools' marks where the Common Tools dropdown sits among the links.
 const navItems = [
 	{ href: '/', label: 'Home' },
 	{ href: '/vlsi', label: 'VLSI' },
+	// Opens the first problem directly; active on every /practice/ page.
+	{ href: `/practice/${PROBLEMS[0].id}/`, label: 'Practice', match: '/practice' },
 	{ href: '/blog', label: 'Blog' },
 	'tools',
 	{ href: '/contact', label: 'Contact' },
@@ -24,6 +27,7 @@ const tools = [
 ];
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 // A section stays highlighted on its sub-pages too (e.g. Blog on /blog/some-post).
+const isActiveItem = (item: { href: string; match?: string }) => isActive(item.match ?? item.href);
 const isActive = (href: string) => (href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`));
 const onToolPage = tools.some((tool) => tool.href === currentPath);
 
@@ -106,7 +110,7 @@ const mobileLinkClass =
 							</li>
 						) : (
 							<li>
-								<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class={linkClass}>
+								<a href={item.href} aria-current={isActiveItem(item) ? 'page' : undefined} class={linkClass}>
 									{item.label}
 								</a>
 							</li>
@@ -185,7 +189,7 @@ const mobileLinkClass =
 						</li>
 					) : (
 						<li>
-							<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class={mobileLinkClass}>
+							<a href={item.href} aria-current={isActiveItem(item) ? 'page' : undefined} class={mobileLinkClass}>
 								{item.label}
 							</a>
 						</li>
