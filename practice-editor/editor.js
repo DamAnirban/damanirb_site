@@ -3,6 +3,9 @@
 //
 //   const ed = createEditor({ parent, doc, onRun, onChange, dark });
 //   ed.getValue(); ed.setValue(text); ed.focus(); ed.gotoLine(n); ed.setDark(bool);
+//   Several files (playground tabs), each keeping its own undo history:
+//   ed.openDoc(key, text)  switch to file `key` (created with `text` the first time)
+//   ed.renameDoc(old, key); ed.closeDoc(key)
 //   ed.setErrors([{ line, message, severity: 'error' | 'warning' }]);
 import { basicSetup } from 'codemirror';
 import { EditorView, keymap } from '@codemirror/view';
@@ -68,11 +71,7 @@ const look = isDark => [isDark ? dark : light, syntaxHighlighting(isDark ? darkH
 
 export function createEditor({ parent, doc = '', onRun, onChange, dark: isDark = false }) {
   const theme = new Compartment();
-  const view = new EditorView({
-    parent,
-    state: EditorState.create({
-      doc,
-      extensions: [
+  const extensions = [
         basicSetup,
         StreamLanguage.define(verilog),
         base,
@@ -83,9 +82,11 @@ export function createEditor({ parent, doc = '', onRun, onChange, dark: isDark =
         Prec.highest(keymap.of([{ key: 'Mod-Enter', run: () => { onRun?.(); return true; } }])),
         EditorView.updateListener.of(u => { if (u.docChanged) onChange?.(u.state.doc.toString()); }),
         EditorView.contentAttributes.of({ 'aria-label': 'Verilog code editor' }),
-      ],
-    }),
-  });
+  ];
+  const view = new EditorView({ parent, state: EditorState.create({ doc, extensions }) });
+  let dark = isDark;
+  const docs = new Map(); // key -> saved EditorState
+  let currentKey = null;
 
   const lineRange = n => {
     const doc = view.state.doc;
@@ -96,7 +97,21 @@ export function createEditor({ parent, doc = '', onRun, onChange, dark: isDark =
   return {
     view,
     getValue: () => view.state.doc.toString(),
-    setDark(on) { view.dispatch({ effects: theme.reconfigure(look(on)) }); },
+    setDark(on) { dark = on; view.dispatch({ effects: theme.reconfigure(look(on)) }); },
+    openDoc(key, text = '') {
+      if (key === currentKey) return;
+      if (currentKey !== null) docs.set(currentKey, view.state);
+      let state = docs.get(key) ?? EditorState.create({ doc: text, extensions });
+      view.setState(state);
+      view.dispatch({ effects: theme.reconfigure(look(dark)) }); // saved states keep their old theme
+      currentKey = key;
+    },
+    renameDoc(oldKey, key) {
+      if (currentKey === oldKey) currentKey = key;
+      else if (docs.has(oldKey)) { docs.set(key, docs.get(oldKey)); }
+      docs.delete(oldKey);
+    },
+    closeDoc(key) { docs.delete(key); if (currentKey === key) currentKey = null; },
     setValue(text) {
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
     },

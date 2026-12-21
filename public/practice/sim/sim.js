@@ -4,6 +4,7 @@
 //   const sim = createSim();
 //   await sim.init(p => ...);   // p: { phase: 'download', loaded, total } | { phase: 'compile' } | { phase: 'ready' }
 //   const r = await sim.run({ files: { 'design.v': src, 'tb.v': tb }, top: 'tb', timeoutMs: 10000, onLog });
+//   const c = await sim.run({ files, simulate: false });   // compile only
 //   sim.stop();                 // ends the current run (status 'stopped')
 //   sim.preload();              // start init when the browser is idle (call on page open)
 //   registerCache();            // install the /practice/ Service Worker (instant repeat visits)
@@ -109,14 +110,14 @@ export function createSim({ version = SIM_VERSION } = {}) {
       else setTimeout(go, 500);
     },
 
-    async run({ files, top, timeoutMs = 10_000, maxOutput = 200_000, onLog } = {}) {
+    async run({ files, top, timeoutMs = 10_000, maxOutput = 200_000, onLog, simulate = true } = {}) {
       if (current) throw new Error('a run is already in progress');
       await this.init();
       return new Promise((resolve, reject) => {
         const id = nextId++;
         current = { id, log: [], onLog, resolve, reject };
         current.timer = setTimeout(() => kill('timeout'), timeoutMs);
-        worker.postMessage({ type: 'run', id, files, top, maxOutput });
+        worker.postMessage({ type: 'run', id, files, top, maxOutput, simulate });
       });
     },
 

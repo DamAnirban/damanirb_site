@@ -4,7 +4,7 @@
 // Messages in:
 //   { type: 'init', version, modules? }   modules: compiled WebAssembly.Modules from
 //                                         an earlier worker (skips download + compile)
-//   { type: 'run', id, files, top, maxOutput }
+//   { type: 'run', id, files, top, maxOutput, simulate }   simulate: false = compile only
 // Messages out:
 //   { type: 'progress', phase: 'download' | 'compile', loaded, total }
 //   { type: 'ready', modules }            modules are sent back so a respawned
@@ -82,7 +82,7 @@ async function init({ version, modules }) {
   postMessage({ type: 'ready', modules });
 }
 
-async function run({ id, files, top, maxOutput }) {
+async function run({ id, files, top, maxOutput, simulate = true }) {
   // Stream output in batches so a run that hangs or is stopped still shows
   // what it printed. postMessage works while WASM is running synchronously.
   let batch = [];
@@ -98,7 +98,7 @@ async function run({ id, files, top, maxOutput }) {
   };
   const t0 = performance.now();
   const onLimit = () => { flush(); postMessage({ type: 'limit', id }); };
-  const result = await runPipeline(factories, { files, top, maxOutput, onLog, onLimit });
+  const result = await runPipeline(factories, { files, top, maxOutput, onLog, onLimit, simulate });
   flush();
   result.ms = Math.round(performance.now() - t0);
   delete result.log; // already streamed

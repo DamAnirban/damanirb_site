@@ -23,14 +23,17 @@ function lineSink(onLine) {
 }
 
 // factories: { ivlpp, ivl, vvp }: (moduleOptions) => Promise<EmscriptenModule>
-// files: { 'design.v': '...', 'tb.v': '...' }  (plain file names, no folders)
+// files: { 'design.v': '...', 'tb.v': '...' }  (plain file names, no folders).
+//   Only .v and .sv files are compiled. Every file is available by name for
+//   `include (e.g. defs.vh) and to the simulation ($readmemh("mem.hex")).
+// simulate: false stops after a successful compile (stage 'compile', exitCode 0).
 // onLog(stream, text): optional, called for every output line as it happens
 // onLimit(): optional, called once when output passes maxOutput. A running
 //   simulation can't be interrupted from inside (Emscripten swallows exceptions
 //   thrown from output hooks), so the caller should kill it: the Worker does.
 //   Without onLimit the run continues and further output is dropped.
 export async function runPipeline(factories, {
-  files, top, maxOutput = 200_000, maxVcd = 5_000_000, onLog, onLimit,
+  files, top, maxOutput = 200_000, maxVcd = 5_000_000, onLog, onLimit, simulate = true,
 }) {
   const log = [];
   let size = 0, truncated = false;
@@ -73,6 +76,10 @@ export async function runPipeline(factories, {
   for (const n of names) {
     if (!/^[\w.-]+$/.test(n)) throw new Error(`bad file name: ${n}`);
   }
+  const sources = names.filter(n => /\.s?v$/i.test(n));
+  if (!sources.length) throw new Error('no .v or .sv file to compile');
+  // A missing final newline would glue a file's last line to the next file.
+  const text = n => (files[n].endsWith('\n') ? files[n] : files[n] + '\n');
 
   // 1. Preprocess. -L keeps `line directives, so errors point at the user's file and line.
   //    ivlpp writes the preprocessed source to stdout: collect it separately.
@@ -81,9 +88,9 @@ export async function runPipeline(factories, {
   const pp = await factories.ivlpp(ppIo.opts);
   pp.FS.mkdir(DIR);
   // A missing final newline would glue a file's last line to the next file.
-  for (const n of names) pp.FS.writeFile(`${DIR}/${n}`, files[n].endsWith('\n') ? files[n] : files[n] + '\n');
-  pp.FS.writeFile(`${DIR}/.defines`, 'D:__ICARUS__=1\n');
-  pp.FS.writeFile(`${DIR}/.sources`, names.map(n => `${DIR}/${n}`).join('\n') + '\n');
+  for (const n of names) pp.FS.writeFile(`${DIR}/${n}`, text(n));
+  pp.FS.writeFile(`${DIR}/.defines`, `D:__ICARUS__=1\nI:${DIR}\n`); // I: `include search path
+  pp.FS.writeFile(`${DIR}/.sources`, sources.map(n => `${DIR}/${n}`).join('\n') + '\n');
   let rc = run(pp, ppIo, ['-L', `-F${DIR}/.defines`, `-f${DIR}/.sources`, `-p${DIR}/.cdefines`]);
   if (rc !== 0) return done('preprocess', rc);
 
@@ -106,6 +113,7 @@ export async function runPipeline(factories, {
   ].join('\n'));
   rc = run(cc, ccIo, [`-C${DIR}/iconfig`, '--', `${DIR}/design.pp`]);
   if (rc !== 0) return done('compile', rc);
+  if (!simulate) return done('compile', 0, { compiledOnly: true });
   const vvpCode = cc.FS.readFile(`${DIR}/design.vvp`);
 
   // 3. Simulate. -n: $stop ends the run instead of opening the interactive prompt.
@@ -113,6 +121,7 @@ export async function runPipeline(factories, {
   const sim = await factories.vvp(simIo.opts);
   sim.FS.mkdir(DIR);
   sim.FS.chdir(DIR);
+  for (const n of names) if (!sources.includes(n)) sim.FS.writeFile(`${DIR}/${n}`, files[n]); // data files
   sim.FS.writeFile(`${DIR}/design.vvp`, vvpCode);
   rc = run(sim, simIo, ['-n', `${DIR}/design.vvp`]);
   const vcd = [];
