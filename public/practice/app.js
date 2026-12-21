@@ -16,14 +16,18 @@ const markSolved = () => window.practiceMarkSolved?.();
 
 // ---- Editor (code saved in this browser only) ----
 const storageKey = `practice:${problem.id}:code`;
-let saveTimer;
+// Saves are batched (400 ms), and flushed when the page is hidden or left.
+let saveTimer = 0;
+const saveNow = () => { clearTimeout(saveTimer); saveTimer = 0; store.set(storageKey, editor.getValue()); };
+addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) saveNow(); });
 const root = $('practice');
 const editor = createEditor({
   dark: root.classList.contains('dark'), // set before paint by the page
   parent: $('editor'),
   doc: store.get(storageKey) ?? problem.starter,
   onRun: () => run(),
-  onChange: code => { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.set(storageKey, code), 400); },
+  onChange: () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); },
 });
 $('reset-code').addEventListener('click', () => {
   if (editor.getValue() !== problem.starter && !confirm('Replace your code with the starter code?')) return;

@@ -25,8 +25,13 @@ function loadWorkspace() {
   return { files: structuredClone(DEFAULT_FILES), active: 'design.v', top: '' };
 }
 const ws = loadWorkspace();
-let saveTimer;
-const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.set(STORAGE_KEY, JSON.stringify(ws)), 300); };
+// Saves are batched (300 ms), and flushed when the page is hidden or left,
+// so a change made just before closing or reloading isn't lost.
+let saveTimer = 0;
+const saveNow = () => { clearTimeout(saveTimer); saveTimer = 0; store.set(STORAGE_KEY, JSON.stringify(ws)); };
+const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); };
+addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) saveNow(); });
 const file = name => ws.files.find(f => f.name === name);
 
 // ---- Share links ----
@@ -192,10 +197,10 @@ function renderTabs() {
     const errors = diagnostics.filter(d => d.file === f.name && d.severity === 'error').length;
     const tab = el('div', { className: `tab${active ? ' active' : ''}${COMPILED.test(f.name) ? '' : ' data'}` });
     const label = el('button', {
-      type: 'button', className: 'tab-name', role: 'tab', textContent: f.name,
+      type: 'button', className: 'tab-name', textContent: f.name,
       title: `${f.name}${COMPILED.test(f.name) ? '' : ' (not compiled: available to `include and $readmemh)'}. Double-click to rename.`,
     });
-    label.setAttribute('aria-selected', String(active));
+    if (active) label.setAttribute('aria-current', 'true');
     if (errors) label.append(el('span', { className: 'tab-errors', textContent: String(errors), title: `${errors} error(s)` }));
     // Clicking the open tab does nothing, so a double-click on it can rename it.
     label.addEventListener('click', () => { if (f.name !== ws.active) open(f.name); });
@@ -433,3 +438,8 @@ function zip(entries) {
 }
 
 open(ws.active);
+// Opening the first file schedules a save, but nothing has changed yet:
+// cancel it, so closing an untouched page never overwrites newer files
+// saved by another tab.
+clearTimeout(saveTimer);
+saveTimer = 0;

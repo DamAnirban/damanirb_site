@@ -11,7 +11,7 @@ export default {
   statement: `
 <p>Design a <strong>2:1 multiplexer</strong> named <code>mux2</code>. The output <code>y</code> follows <code>a</code> when <code>sel</code> is 0, and follows <code>b</code> when <code>sel</code> is 1.</p>
 <p>This is pure combinational logic: <code>y</code> changes as soon as any input changes, with no clock.</p>
-<h3>Ports</h3>
+<h2>Ports</h2>
 <table>
   <thead><tr><th>Port</th><th>Direction</th><th>Width</th><th>Meaning</th></tr></thead>
   <tbody>
@@ -21,7 +21,7 @@ export default {
     <tr><td><code>y</code></td><td>output</td><td>1</td><td>Output</td></tr>
   </tbody>
 </table>
-<h3>Truth table</h3>
+<h2>Truth table</h2>
 <table class="wave">
   <thead><tr><th><code>sel</code></th><th><code>y</code></th></tr></thead>
   <tbody><tr><td>0</td><td><code>a</code></td></tr><tr><td>1</td><td><code>b</code></td></tr></tbody>

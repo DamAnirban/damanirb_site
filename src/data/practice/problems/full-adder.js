@@ -11,7 +11,7 @@ export default {
   statement: `
 <p>Design a <strong>full adder</strong> named <code>full_adder</code>. It adds three 1-bit inputs, <code>a</code>, <code>b</code> and the carry in <code>cin</code>, and produces a 1-bit <code>sum</code> and a carry out <code>cout</code>.</p>
 <p>In other words, <code>{cout, sum}</code> is the 2-bit result of <code>a + b + cin</code>. Full adders are the building block of every ripple-carry adder.</p>
-<h3>Ports</h3>
+<h2>Ports</h2>
 <table>
   <thead><tr><th>Port</th><th>Direction</th><th>Width</th><th>Meaning</th></tr></thead>
   <tbody>
@@ -21,7 +21,7 @@ export default {
     <tr><td><code>cout</code></td><td>output</td><td>1</td><td>Carry out</td></tr>
   </tbody>
 </table>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <table class="wave">
   <thead><tr><th><code>a b cin</code></th><th><code>cout sum</code></th></tr></thead>
   <tbody>

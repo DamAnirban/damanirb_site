@@ -141,6 +141,16 @@ for (const id of ids) {
   out.allProblems[id] = { allPass: /All \d+ tests passed/.test(r.text) && r.fail === 0, ticked };
   if (shots && id === 'seq-detector-101') await page.screenshot({ path: `${shots}/practice-sidebar-${which}.png` });
 }
+// Typing then reloading straight away keeps the code (pending save is flushed).
+await page.goto(`${origin}/practice/mux2/`);
+await page.waitForSelector('.cm-content');
+await page.click('.cm-content');
+await page.keyboard.press('Control+End');
+await page.keyboard.type('// saved-before-reload');
+await page.reload();
+await page.waitForSelector('.cm-content');
+out.quickReload = await page.evaluate(() => document.querySelector('.cm-content').innerText.includes('// saved-before-reload'));
+
 // /practice opens the first problem.
 await page.goto(`${origin}/practice`);
 await page.waitForURL('**/practice/mux2/');
@@ -188,6 +198,7 @@ const checks = [
   ['5. VCD offered as a download and valid', out.vcd?.valid === true && out.vcd.name === 'waves.vcd'],
   ['6. reload: controlled by Service Worker, zero .wasm requests', out.reload.controlled && out.reload.newWasmRequests === 0],
   ['all 6 problems: reference passes, sidebar ticks it', Object.values(out.allProblems).length === 6 && Object.values(out.allProblems).every(p => p.allPass && p.ticked)],
+  ['code typed just before a reload is kept', out.quickReload === true],
   ['/practice opens the first problem', out.redirect === '/practice/mux2/'],
   ['sidebar collapses to a rail at the left edge and stays collapsed', out.sidebar.railWidth < 60 && out.sidebar.collapsedAfterNav && out.sidebar.expanded === 'false' && out.sidebar.leftEdge === 0],
   ['no page errors', errors.length === 0],

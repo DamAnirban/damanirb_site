@@ -9,7 +9,7 @@ import '../../styles/practice.css';
 
 <Layout
 	title="Verilog Playground - Anirban Dam"
-	description="A Verilog playground in your browser: write designs and testbenches in several files, compile, simulate and read the logs. Runs on your own machine, with no sign-up."
+	description="A free Verilog playground in your browser: write designs and testbenches in several files, then compile and simulate. Runs on your own machine."
 >
 	<Fragment slot="head">
 		<link rel="modulepreload" href="/practice/vendor/editor-v3.js" />
@@ -51,7 +51,7 @@ import '../../styles/practice.css';
 					<div id="shared-banner" class="pg-banner" role="status" hidden></div>
 					<div id="share-box" class="pg-banner share-box" hidden></div>
 					<div class="tabbar">
-						<div id="tabs" class="tabs" role="tablist" aria-label="Files"></div>
+						<div id="tabs" class="tabs" role="group" aria-label="Open files"></div>
 						<button type="button" id="add-file" class="tab-add" aria-label="New file" title="New file">+</button>
 						<span class="spacer"></span>
 						<div class="run-buttons">
@@ -73,7 +73,7 @@ import '../../styles/practice.css';
 					</div>
 					<ul id="problems" class="errors pg-problems"></ul>
 					<div id="actions" class="actions"></div>
-					<pre id="log" class="pg-log" aria-label="Log"></pre>
+					<pre id="log" class="pg-log" role="region" aria-label="Log" tabindex="0"></pre>
 				</section>
 			</div>
 

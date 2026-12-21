@@ -4,7 +4,7 @@ export default {
   title: 'D flip-flop with async reset',
   difficulty: 'Easy',
   topic: 'Sequential logic',
-  summary: 'Active-low asynchronous reset, captures d on the rising edge.',
+  summary: 'Async active-low reset; q takes d on each rising edge.',
   module: 'dff',
   ports: ['clk', 'rst_n', 'd', 'q'],
   output: 'q',
@@ -16,7 +16,7 @@ export default {
   <li>Between clock edges, <code>q</code> holds its value, whatever <code>d</code> does.</li>
 </ul>
 <p>Compare it with the 4-bit counter, whose reset is synchronous. Knowing which one a design needs, and how each is written, is a common interview question.</p>
-<h3>Ports</h3>
+<h2>Ports</h2>
 <table>
   <thead><tr><th>Port</th><th>Direction</th><th>Width</th><th>Meaning</th></tr></thead>
   <tbody>

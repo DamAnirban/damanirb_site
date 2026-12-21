@@ -10,7 +10,7 @@ export default {
   output: 'y',
   statement: `
 <p>Design a <strong>2-to-4 decoder</strong> named <code>decoder2to4</code>. When <code>en</code> is 1, exactly one bit of <code>y</code> is 1: bit number <code>a</code>. When <code>en</code> is 0, every bit of <code>y</code> is 0.</p>
-<h3>Ports</h3>
+<h2>Ports</h2>
 <table>
   <thead><tr><th>Port</th><th>Direction</th><th>Width</th><th>Meaning</th></tr></thead>
   <tbody>
@@ -19,7 +19,7 @@ export default {
     <tr><td><code>y</code></td><td>output</td><td>4</td><td>One-hot output</td></tr>
   </tbody>
 </table>
-<h3>Truth table</h3>
+<h2>Truth table</h2>
 <table class="wave">
   <thead><tr><th><code>en</code></th><th><code>a</code></th><th><code>y</code></th></tr></thead>
   <tbody>

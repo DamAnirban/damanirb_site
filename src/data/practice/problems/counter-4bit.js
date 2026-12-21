@@ -18,7 +18,7 @@ export default {
   <li>Otherwise <code>q</code> keeps its value.</li>
 </ul>
 <p>Reset has priority over enable.</p>
-<h3>Ports</h3>
+<h2>Ports</h2>
 <table>
   <thead><tr><th>Port</th><th>Direction</th><th>Width</th><th>Meaning</th></tr></thead>
   <tbody>
@@ -28,7 +28,7 @@ export default {
     <tr><td><code>q</code></td><td>output</td><td>4</td><td>Counter value</td></tr>
   </tbody>
 </table>
-<h3>Example</h3>
+<h2>Example</h2>
 <table class="wave">
   <thead><tr><th>Clock edge</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr></thead>
   <tbody>
