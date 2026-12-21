@@ -10,42 +10,10 @@ const STORAGE_KEY = 'practice:playground';
 const NAME = /^[\w.-]{1,64}$/;
 const COMPILED = /\.s?v$/i;
 
+// A fresh playground: two files with just a comment each.
 const DEFAULT_FILES = [
-  {
-    name: 'design.v',
-    text: `// Your design. Add more files with +, then press Run.
-module counter #(parameter WIDTH = 4) (
-  input  wire             clk,
-  input  wire             rst,
-  output reg  [WIDTH-1:0] q
-);
-  always @(posedge clk)
-    if (rst) q <= 0;
-    else     q <= q + 1;
-endmodule
-`,
-  },
-  {
-    name: 'tb.v',
-    text: `// Testbench: drives the design and prints what happens.
-module tb;
-  reg clk = 0, rst = 1;
-  wire [3:0] q;
-
-  counter #(.WIDTH(4)) dut (.clk(clk), .rst(rst), .q(q));
-
-  always #5 clk = ~clk;
-
-  initial begin
-    $dumpfile("waves.vcd");   // download it after Run; open in GTKWave or Surfer
-    $dumpvars(0, tb);
-    $monitor("t=%0t rst=%b q=%0d", $time, rst, q);
-    #12 rst = 0;
-    #100 $finish;             // always end the simulation
-  end
-endmodule
-`,
-  },
+  { name: 'design.v', text: '// Your design. Add more files with +, then press Run.\n\n' },
+  { name: 'tb.v', text: '// Testbench: drives the design and prints what happens.\n\n' },
 ];
 
 // ---- Workspace state ----
@@ -57,10 +25,145 @@ function loadWorkspace() {
   return { files: structuredClone(DEFAULT_FILES), active: 'design.v', top: '' };
 }
 const ws = loadWorkspace();
-if (!ws.files.some(f => f.name === ws.active)) ws.active = ws.files[0].name;
 let saveTimer;
 const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.set(STORAGE_KEY, JSON.stringify(ws)), 300); };
 const file = name => ws.files.find(f => f.name === name);
+
+// ---- Share links ----
+// The files travel inside the link, after "#code=" (deflate-compressed JSON,
+// base64url). Browsers never send the part after # to the server, so nothing
+// is uploaded. Format: "1.<data>" compressed, "0.<data>" plain (fallback).
+const SHARE_PREFIX = '#code=';
+const BACKUP_KEY = 'practice:playground:backup';
+const MAX_SHARED_BYTES = 500_000; // decoded size limit
+const MAX_SHARED_FILES = 50;
+const LONG_LINK = 8000;
+
+const toB64url = bytes => {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+};
+const fromB64url = text => {
+  const bin = atob(text.replaceAll('-', '+').replaceAll('_', '/'));
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
+};
+
+async function encodeShare() {
+  const data = { files: ws.files.map(f => [f.name, f.text]), active: ws.active, top: ws.top || '' };
+  const json = new TextEncoder().encode(JSON.stringify(data));
+  if (typeof CompressionStream === 'function') {
+    const packed = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return `1.${toB64url(new Uint8Array(await new Response(packed).arrayBuffer()))}`;
+  }
+  return `0.${toB64url(json)}`;
+}
+
+async function decodeShare(token) {
+  const version = token.slice(0, 2);
+  let bytes = fromB64url(token.slice(2));
+  if (version === '1.') {
+    // Decompress with a size cap, so a hostile link can't fill memory.
+    const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    const chunks = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > MAX_SHARED_BYTES) throw new Error('too large');
+      chunks.push(value);
+    }
+    bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
+  } else if (version !== '0.' || bytes.length > MAX_SHARED_BYTES) {
+    throw new Error('unknown format');
+  }
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  const files = data?.files;
+  const ok = Array.isArray(files) && files.length > 0 && files.length <= MAX_SHARED_FILES
+    && files.every(f => Array.isArray(f) && NAME.test(f[0]) && typeof f[1] === 'string')
+    && new Set(files.map(f => f[0])).size === files.length
+    && (data.top === undefined || (typeof data.top === 'string' && /^[\w$]{0,64}$/.test(data.top)));
+  if (!ok) throw new Error('bad contents');
+  return {
+    files: files.map(([name, text]) => ({ name, text })),
+    active: files.some(f => f[0] === data.active) ? data.active : files[0][0],
+    top: data.top ?? '',
+  };
+}
+
+const sharedBanner = $('shared-banner');
+function banner(...children) {
+  const close = el('button', { type: 'button', className: 'banner-close', textContent: '×', title: 'Dismiss' });
+  close.setAttribute('aria-label', 'Dismiss');
+  close.addEventListener('click', () => { sharedBanner.hidden = true; });
+  sharedBanner.replaceChildren(el('p', {}, ...children), close);
+  sharedBanner.hidden = false;
+}
+
+// Opening a share link: load its files, keep the previous ones as a backup.
+async function importShared() {
+  if (!location.hash.startsWith(SHARE_PREFIX)) return;
+  const token = location.hash.slice(SHARE_PREFIX.length);
+  history.replaceState(null, '', location.pathname + location.search); // a reload shouldn't import again
+  let shared;
+  try {
+    shared = await decodeShare(token);
+  } catch {
+    banner('This share link is broken or incomplete, so your own files are shown instead.');
+    return;
+  }
+  const previous = store.get(STORAGE_KEY);
+  if (previous) store.set(BACKUP_KEY, previous);
+  Object.assign(ws, shared);
+  store.set(STORAGE_KEY, JSON.stringify(ws));
+  const count = `${shared.files.length} file${shared.files.length === 1 ? '' : 's'}`;
+  if (!previous) { banner(`You opened a shared playground (${count}). It's now saved in this browser.`); return; }
+  const restore = el('button', { type: 'button', className: 'btn-link', textContent: 'Restore my previous files' });
+  restore.addEventListener('click', () => {
+    const backup = JSON.parse(store.get(BACKUP_KEY));
+    for (const f of ws.files) editor.closeDoc(f.name);
+    Object.assign(ws, backup);
+    store.set(STORAGE_KEY, JSON.stringify(ws));
+    store.set(BACKUP_KEY, '');
+    diagnostics = [];
+    topInput.value = ws.top ?? '';
+    open(ws.files.some(f => f.name === ws.active) ? ws.active : ws.files[0].name);
+    clearOutput();
+    banner('Your previous files are back.');
+  });
+  banner(`You opened a shared playground (${count}). Your previous files are kept: `, restore);
+}
+await importShared();
+addEventListener('hashchange', () => { if (location.hash.startsWith(SHARE_PREFIX)) location.reload(); });
+if (!ws.files.some(f => f.name === ws.active)) ws.active = ws.files[0].name;
+
+const shareBox = $('share-box');
+$('share').addEventListener('click', async () => {
+  const link = `${location.origin}${location.pathname}${SHARE_PREFIX}${await encodeShare()}`;
+  const input = el('input', { className: 'share-url', value: link, readOnly: true });
+  input.setAttribute('aria-label', 'Share link');
+  const status = el('span', { className: 'share-status muted', textContent: '' });
+  const copy = el('button', { type: 'button', className: 'btn btn-secondary', textContent: 'Copy' });
+  const doCopy = async () => {
+    try { await navigator.clipboard.writeText(link); status.textContent = 'Copied'; }
+    catch { input.select(); status.textContent = 'Press Ctrl+C to copy'; }
+  };
+  copy.addEventListener('click', doCopy);
+  input.addEventListener('focus', () => input.select());
+  const close = el('button', { type: 'button', className: 'banner-close', textContent: '×', title: 'Close' });
+  close.setAttribute('aria-label', 'Close');
+  close.addEventListener('click', () => { shareBox.hidden = true; });
+  const note = link.length > LONG_LINK
+    ? `This link is long (${link.length.toLocaleString()} characters); some apps cut long links. For big projects, use Download files.`
+    : 'Anyone with this link gets a copy of these files. The code is inside the link itself; nothing is uploaded.';
+  shareBox.replaceChildren(
+    el('div', { className: 'share-row' }, input, copy, status, close),
+    el('p', { className: 'muted', textContent: note }),
+  );
+  shareBox.hidden = false;
+  await doCopy();
+});
 
 // ---- Editor ----
 const root = $('practice');
@@ -274,6 +377,10 @@ function report(r, simulate) {
       el('span', { className: 'meta', textContent: `${r.ms} ms${r.exitCode ? ` · exit code ${r.exitCode}` : ''}` }));
   }
   summaryEl.replaceChildren(head);
+  if (lines.some(l => /^No top level modules/.test(l))) {
+    summaryEl.append(el('p', { className: 'muted',
+      textContent: 'There’s no module to run yet. Write your design in design.v and a testbench module in tb.v that instantiates it, ends with $finish, and prints with $display or $monitor.' }));
+  }
 
   if (diagnostics.length) {
     problemsEl.replaceChildren(...diagnostics.map(d => {

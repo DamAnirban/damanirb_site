@@ -68,8 +68,23 @@ const tabNames = () => page.$$eval('.tab-name', ts => ts.map(t => t.childNodes[0
 
 const out = {};
 
-// Default example: Run.
+// A fresh playground: design.v and tb.v with only their first-line comments.
 await openWith(null);
+out.fresh = {
+  tabs: await tabNames(),
+  text: await page.$eval('.cm-content', e => e.innerText.trim()),
+};
+out.freshRun = await press('run');
+
+// The counter example: Run.
+const example = {
+  active: 'design.v', top: '',
+  files: [
+    { name: 'design.v', text: 'module counter(input clk, input rst, output reg [3:0] q);\n  always @(posedge clk) if (rst) q <= 0; else q <= q + 1;\nendmodule\n' },
+    { name: 'tb.v', text: 'module tb;\n  reg clk = 0, rst = 1; wire [3:0] q;\n  counter dut(.clk(clk), .rst(rst), .q(q));\n  always #5 clk = ~clk;\n  initial begin\n    $dumpfile("waves.vcd"); $dumpvars(0, tb);\n    $monitor("t=%0t rst=%b q=%0d", $time, rst, q);\n    #12 rst = 0; #100 $finish;\n  end\nendmodule\n' },
+  ],
+};
+await openWith(example);
 out.defaults = await press('run');
 if (shots) await page.screenshot({ path: `${shots}/playground-run-${which}.png` });
 
@@ -129,12 +144,46 @@ const [download] = await Promise.all([page.waitForEvent('download'), page.click(
 const zipPath = await download.path();
 out.zip = { name: download.suggestedFilename(), list: execFileSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(",".join(sorted(z.namelist())))', zipPath]).toString().trim() };
 
+// Share link: made from the multi-file workspace, opened in a browser that
+// has other files; the previous files can be restored.
+await openWith(multi);
+await page.click('#share');
+await page.waitForSelector('.share-url');
+const link = await page.inputValue('.share-url');
+out.share = { prefix: link.replace(origin, '').slice(0, 40), length: link.length };
+if (shots) await page.screenshot({ path: `${shots}/playground-share-${which}.png` });
+await openWith(example);                       // someone else's browser, with their own files
+await page.goto('about:blank');                // open the link fresh (same-page # jumps reload; see below)
+await page.goto(link);
+await page.waitForSelector('.cm-content');
+await page.waitForFunction(() => document.getElementById('sim-status').dataset.state === 'ready', null, { timeout: 30000 });
+out.opened = {
+  url: page.url(),
+  tabs: await tabNames(),
+  top: await page.inputValue('#top'),
+  banner: await page.innerText('#shared-banner'),
+};
+out.opened.run = (await press('run')).log;
+await page.click('#shared-banner .btn-link');
+out.restored = await tabNames();
+await page.goto('about:blank');
+await page.goto(`${url}#code=1.not-a-real-link`);
+await page.waitForSelector('.cm-content');
+out.broken = { banner: await page.innerText('#shared-banner'), tabs: await tabNames() };
+
+// Pasting a share link into the address bar of an open playground (a same-page
+// # change) reloads the page and imports it.
+await openWith(example);
+await Promise.all([page.waitForEvent('load'), page.evaluate(l => { location.href = l; }, link)]);
+await page.waitForSelector('.cm-content');
+out.sameTab = await tabNames();
+
 // Never-ending simulation: times out at 10 s, then Run works again.
 await openWith({ active: 'tb.v', top: '', files: [{ name: 'tb.v', text: 'module tb; reg clk = 0; always #5 clk = ~clk; endmodule\n' }] });
 const t = Date.now();
 out.timeout = await press('run', 30000);
 out.timeout.seconds = Math.round((Date.now() - t) / 100) / 10;
-await openWith(null);
+await openWith(example);
 out.afterTimeout = await press('run');
 
 // Sidebar: Playground link at the top, highlighted here; reachable from a problem page.
@@ -161,7 +210,9 @@ await browser.close();
 server.close();
 
 const checks = [
-  ['default example runs: monitor lines, finished, VCD', /Simulation finished/.test(out.defaults.summary) && /t=\d+ rst=0 q=\d+/.test(out.defaults.log) && out.defaults.vcd === 'waves.vcd'],
+  ['fresh playground: design.v and tb.v with only a comment', out.fresh.tabs.join() === 'design.v,tb.v' && /^\/\/ Your design\. Add more files with \+, then press Run\.$/.test(out.fresh.text)],
+  ['Run on the empty files explains there is no module yet', /Compile failed/.test(out.freshRun.summary) && /no module to run yet/.test(out.freshRun.summary)],
+  ['example runs: monitor lines, finished, VCD', /Simulation finished/.test(out.defaults.summary) && /t=\d+ rst=0 q=\d+/.test(out.defaults.log) && out.defaults.vcd === 'waves.vcd'],
   ['Compile checks without simulating', /^Compiled/.test(out.compileOnly.summary) && !/t=\d+/.test(out.compileOnly.log)],
   ['error in another file: listed as adder.v:<line>, tab badge', /Compile failed/.test(out.error.summary) && /^adder\.v:\d+$/.test(out.errorJumpLabel)],
   ['clicking the error opens that file and marks the line', out.afterJump.active === 'adder.v' && out.afterJump.lintErrors > 0 && out.afterJump.badge !== null],
@@ -169,6 +220,11 @@ const checks = [
   ['add, rename and delete files', out.afterAdd.includes('notes.sv') && out.afterRename.includes('extra.sv') && !out.afterRename.includes('notes.sv') && !out.afterDelete.includes('extra.sv')],
   ['files and top module persist after reload', out.afterReload.tabs.join() === 'adder.v,defs.vh,mem.hex,tb.v' && out.afterReload.top === 'tb'],
   ['Download files: valid zip with every file', out.zip.name === 'playground.zip' && out.zip.list === 'adder.v,defs.vh,mem.hex,tb.v'],
+  ['Share makes a #code= link with the files compressed inside', out.share.prefix.startsWith('/practice/playground/#code=1.')],
+  ['opening it loads the shared files and top module, clears the hash, and runs', out.opened.tabs.join() === 'adder.v,defs.vh,mem.hex,tb.v' && out.opened.top === 'tb' && !out.opened.url.includes('#') && /Restore my previous files/.test(out.opened.banner) && /^y=40$/m.test(out.opened.run)],
+  ['Restore brings back the previous files', out.restored.join() === 'design.v,tb.v'],
+  ['a broken link shows a message and keeps the files', /broken or incomplete/.test(out.broken.banner) && out.broken.tabs.join() === 'design.v,tb.v'],
+  ['a share link opened in an already-open playground is imported too', out.sameTab.join() === 'adder.v,defs.vh,mem.hex,tb.v'],
   ['never-ending simulation times out at ~10 s', /Stopped after 10 seconds/.test(out.timeout.summary) && out.timeout.seconds < 12],
   ['Run works after the timeout', /Simulation finished/.test(out.afterTimeout.summary)],
   ['sidebar: Playground first and current; reachable from a problem', out.sidebar.first === '/practice/playground/' && out.sidebar.current === 'page' && out.fromProblem === '/practice/playground/'],

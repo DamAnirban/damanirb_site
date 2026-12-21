@@ -168,7 +168,25 @@
 
 /* Playground: editor (with file tabs) | output. */
 .practice .layout.playground { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); }
-.practice .pg-editor { grid-template-rows: auto auto minmax(0, 1fr); }
+.practice .pg-editor { display: flex; flex-direction: column; }
+.practice .pg-editor .editor { flex: 1; min-height: 0; }
+.practice .share-btn { display: inline-flex; align-items: center; gap: 5px; }
+.practice .pg-banner { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--line);
+  background: #eef7f9; font-size: 13px; }
+.practice .pg-banner[hidden] { display: none; }
+.practice .pg-banner > p { flex: 1; margin: 3px 0; }
+.practice .share-box { flex-direction: column; align-items: stretch; gap: 4px; }
+.practice .share-box > p { margin: 0; font-size: 12px; }
+.practice .share-row { display: flex; align-items: center; gap: 8px; }
+.practice .share-url { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+  font-family: var(--mono); font-size: 12px; color: #0e2126; }
+.practice .share-url:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.practice .share-status { font-size: 12px; white-space: nowrap; }
+.practice .banner-close { width: 26px; height: 26px; flex-shrink: 0; border: 0; border-radius: 6px; background: none; cursor: pointer;
+  color: var(--muted); font-size: 16px; line-height: 1; }
+.practice .banner-close:hover { background: #0e21260f; }
+.practice .btn-link { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-weight: 600; color: var(--primary); text-decoration: underline; }
+.practice :is(.banner-close, .btn-link):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .practice .pg-editor .editor { border-bottom: 0; }
 .practice .top-field { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .practice .top-field input { width: 96px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent;
@@ -255,6 +273,9 @@
 .practice.dark .sb-rail-btn:is([aria-current="page"], .current) { background: #0f2328; box-shadow: none; }
 .practice.dark .tick { border-color: #ffffff33; }
 .practice.dark .tab.active { background: #0b1a1e; }
+.practice.dark .pg-banner { background: #0f2a30; }
+.practice.dark .share-url { background: #0b1a1e; color: #e6eef0; }
+.practice.dark .banner-close:hover { background: #ffffff14; }
 .practice.dark .tab-close:hover { background: #ffffff14; }
 .practice.dark .tab-input { background: #0f2227; color: #e6eef0; }
 .practice.dark .pg-problems li.warning { background: #3a2a0f; }
@@ -286,7 +307,7 @@
   .practice .layout.playground { grid-template-columns: 1fr; }
   .practice .tabbar { flex-wrap: wrap; }
   .practice .run-buttons { width: 100%; justify-content: flex-end; border-top: 1px solid var(--line); }
-  .practice .pg-editor { grid-template-rows: auto auto 420px; }
+  .practice .pg-editor .editor { flex: none; height: 420px; }
   .practice .toolbar { flex-wrap: wrap; }
   .practice .pg-log { max-height: 60vh; }
   .practice .toolbar { gap: 6px; padding: 8px; }

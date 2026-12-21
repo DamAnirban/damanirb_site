@@ -54,7 +54,7 @@ node test/counter-test.mjs ../public/practice/sim/bin -v1
 - Output is split into lines from raw bytes (`stdout`/`stderr` hooks), not with Emscripten's `print`, which never flushes a final line without a newline.
 
 - `bin/`: the versioned build (`*-v1.wasm/.mjs`, `manifest-v1.json` with raw sizes for the progress bar, since Content-Length is the compressed size when Netlify uses brotli). `netlify.toml` caches `bin/` forever (immutable).
-- `../sw.js`: Service Worker scoped to `/practice/` only. `bin/` files are cache-first, so repeat visits never touch the network. Everything else under `/practice/` is network-first with an offline fallback. Bumping `SIM_VERSION` changes the file, which installs a new worker that caches the new build and deletes older `practice-*` caches. `netlify.toml` serves `sw.js` with `no-cache`.
+- `../sw.js`: Service Worker scoped to `/practice/`. It only intercepts `sim/bin/` (cache-first, so repeat visits never touch the network); every other request goes to the network untouched. Bumping `SIM_VERSION` changes the file, which installs a new worker that caches the new build and deletes older `practice-*` caches. `netlify.toml` serves `sw.js` with `no-cache`.
 - `sim.preload()` starts loading when the browser is idle (`requestIdleCallback`); call it as soon as a problem page opens. `registerCache()` installs the Service Worker.
 - `loader.js`: `mountSimStatus(el, sim)` shows "Downloading simulator… X / Y MB" → "Initializing…" → "Ready ✓", or a fallback message with an EDA Playground link if WASM can't load.
 
@@ -89,7 +89,7 @@ PLAYWRIGHT_FROM=/path/to/package.json node test/cache-test.mjs chrome    # or fi
 | `node test/browser-test.mjs chrome\|firefox` | runtime: grading, VCD, compile errors, timeout, Stop, output cap |
 | `node test/cache-test.mjs chrome\|firefox` | loader states, Service Worker cache, preload, fallback |
 | `node test/practice-test.mjs chrome\|firefox [shots-dir]` | the pages end to end against `dist/` (run `npm run build` first): acceptance tests 1–6, plus every problem solved through its page |
-| `node test/playground-test.mjs chrome\|firefox [shots-dir]` | the Playground end to end against `dist/`: run, compile-only, errors in other files, include/readmemh/top, add/rename/delete tabs, persistence, zip download, timeout |
+| `node test/playground-test.mjs chrome\|firefox [shots-dir]` | the Playground end to end against `dist/`: fresh files, run, compile-only, errors in other files, include/readmemh/top, add/rename/delete tabs, persistence, zip download, share links (open, restore, broken link), timeout |
 
 Browser tests need `PLAYWRIGHT_FROM=/path/to/package.json` pointing at a folder with `playwright` installed.
 
