@@ -18,17 +18,16 @@ import { runPipeline } from './pipeline.js';
 const NAMES = ['ivlpp', 'ivl', 'vvp'];
 let factories = null;
 
-async function fetchWithProgress(urls, onProgress) {
+// Total bytes for the progress bar: the raw sizes from the build manifest.
+// Content-Length can't be used: with brotli/gzip it's the compressed size
+// (or missing), while the stream gives us decompressed bytes.
+async function fetchWithProgress(urls, sizes, onProgress) {
   const responses = await Promise.all(urls.map(async u => {
     const r = await fetch(u);
     if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
     return r;
   }));
-  // Content-Length is the compressed size when the server uses brotli/gzip,
-  // so the total can be smaller than the bytes we receive: clamp for display.
-  const lengths = responses.map(r => Number(r.headers.get('content-length')) || 0);
-  const known = lengths.every(n => n > 0);
-  let total = known ? lengths.reduce((a, b) => a + b, 0) : 0;
+  let total = sizes.reduce((a, b) => a + b, 0);
   let loaded = 0;
   return Promise.all(responses.map(async r => {
     if (!r.body) return new Uint8Array(await r.arrayBuffer());
@@ -41,7 +40,7 @@ async function fetchWithProgress(urls, onProgress) {
       chunks.push(value);
       size += value.length;
       loaded += value.length;
-      if (known && loaded > total) total = loaded;
+      if (loaded > total) total = loaded;
       onProgress(loaded, total);
     }
     const out = new Uint8Array(size);
@@ -52,10 +51,16 @@ async function fetchWithProgress(urls, onProgress) {
 }
 
 async function init({ version, modules }) {
-  const base = new URL('./', import.meta.url);
-  const url = (n, ext) => new URL(`${n}-${version}.${ext}`, base).href;
+  const base = new URL('./bin/', import.meta.url);
+  const file = (n, ext) => `${n}-${version}.${ext}`;
+  const url = (n, ext) => new URL(file(n, ext), base).href;
   if (!modules) {
-    const binaries = await fetchWithProgress(NAMES.map(n => url(n, 'wasm')),
+    let sizes = [];
+    try {
+      const manifest = await (await fetch(new URL(`manifest-${version}.json`, base))).json();
+      sizes = NAMES.map(n => manifest.files[file(n, 'wasm')] ?? 0);
+    } catch { /* progress then shows bytes without a total */ }
+    const binaries = await fetchWithProgress(NAMES.map(n => url(n, 'wasm')), sizes,
       (loaded, total) => postMessage({ type: 'progress', phase: 'download', loaded, total }));
     postMessage({ type: 'progress', phase: 'compile' });
     modules = await Promise.all(binaries.map(b => WebAssembly.compile(b)));

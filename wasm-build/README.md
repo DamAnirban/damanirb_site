@@ -36,13 +36,13 @@ Needs Docker and Node 22+.
 ./build.sh
 ```
 
-This builds the Docker image, clones the pinned Icarus commit into `work/`, applies the patch, builds into `out/`, runs the Node test, then copies the files to `../public/practice/sim/` as `ivlpp-v1.mjs`, `ivlpp-v1.wasm`, and so on. Bump `SIM_VERSION` in `build.sh` whenever the files change, so browsers and the Service Worker pick up the new ones. It takes roughly 15–30 minutes on first run.
+This builds the Docker image, clones the pinned Icarus commit into `work/`, applies the patch, builds into `out/`, runs the Node test, then copies the files to `../public/practice/sim/bin/` (with `manifest-v1.json`, their raw sizes) as `ivlpp-v1.mjs`, `ivlpp-v1.wasm`, and so on. Bump `SIM_VERSION` in `build.sh` whenever the files change, and set the same value in `public/practice/sim/sim.js` and `public/practice/sw.js`, so browsers and the Service Worker pick up the new files. It takes roughly 15–30 minutes on first run.
 
 Test the built files on their own:
 
 ```bash
 node test/counter-test.mjs out            # raw build output
-node test/counter-test.mjs ../public/practice/sim -v1
+node test/counter-test.mjs ../public/practice/sim/bin -v1
 ```
 
 ## Browser runtime (`public/practice/sim/`)
@@ -53,6 +53,11 @@ node test/counter-test.mjs ../public/practice/sim -v1
 - The output cap can't stop a run from the inside: Emscripten's TTY layer catches exceptions thrown from output hooks and turns them into I/O errors, which `vvp` ignores. So the worker tells the page (`limit` message) and gets killed.
 - Output is split into lines from raw bytes (`stdout`/`stderr` hooks), not with Emscripten's `print`, which never flushes a final line without a newline.
 
+- `bin/`: the versioned build (`*-v1.wasm/.mjs`, `manifest-v1.json` with raw sizes for the progress bar, since Content-Length is the compressed size when Netlify uses brotli). `netlify.toml` caches `bin/` forever (immutable).
+- `../sw.js`: Service Worker scoped to `/practice/` only. `bin/` files are cache-first, so repeat visits never touch the network. Everything else under `/practice/` is network-first with an offline fallback. Bumping `SIM_VERSION` changes the file, which installs a new worker that caches the new build and deletes older `practice-*` caches. `netlify.toml` serves `sw.js` with `no-cache`.
+- `sim.preload()` starts loading when the browser is idle (`requestIdleCallback`); call it as soon as a problem page opens. `registerCache()` installs the Service Worker.
+- `loader.js`: `mountSimStatus(el, sim)` shows "Downloading simulator… X / Y MB" → "Initializing…" → "Ready ✓", or a fallback message with an EDA Playground link if WASM can't load.
+
 Browser test (Chrome and Firefox through Playwright; checks progress, grading, VCD, compile errors, timeout, Stop and the output cap):
 
 ```bash
@@ -62,7 +67,13 @@ PLAYWRIGHT_FROM=/path/to/package.json node test/browser-test.mjs chrome
 PLAYWRIGHT_FROM=/path/to/package.json node test/browser-test.mjs firefox
 ```
 
-2026-12-21: all 10 checks pass in Chrome 159 and Firefox 162. Safari/WebKit isn't tested yet: Playwright's WebKit needs system libraries installed with sudo.
+Loading and caching test (loader states, Service Worker cache, second load with zero `.wasm` requests, old cache deleted, idle preload, fallback):
+
+```bash
+PLAYWRIGHT_FROM=/path/to/package.json node test/cache-test.mjs chrome    # or firefox
+```
+
+2026-12-21: all 10 runtime checks and all 5 cache checks pass in Chrome 159 and Firefox 162. Safari/WebKit isn't tested yet: Playwright's WebKit needs system libraries installed with sudo.
 
 ## Sizes (v1)
 
@@ -80,6 +91,6 @@ PLAYWRIGHT_FROM=/path/to/package.json node test/browser-test.mjs firefox
 
 Icarus Verilog is free software under the GNU General Public License, version 2 or later. Copyright (c) 1999-2026 Stephen Williams and others.
 
-The WebAssembly files served from `/practice/sim/` (`ivlpp`, `ivl`, `vvp` `.wasm` and their `.mjs` glue) are built from Icarus Verilog and covered by the same license. Their complete corresponding source is the upstream commit pinned above, plus `patches/iverilog-wasm-port.patch` and the build scripts in this folder. The patch and build scripts are distributed under GPL-2.0-or-later.
+The WebAssembly files served from `/practice/sim/bin/` (`ivlpp`, `ivl`, `vvp` `.wasm` and their `.mjs` glue) are built from Icarus Verilog and covered by the same license. Their complete corresponding source is the upstream commit pinned above, plus `patches/iverilog-wasm-port.patch` and the build scripts in this folder. The patch and build scripts are distributed under GPL-2.0-or-later.
 
 The rest of the website (pages, styles, the practice UI and problem content) is separate work that talks to the simulator only through files in its in-memory file system, and it is not covered by this notice.

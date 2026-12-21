@@ -5,6 +5,8 @@
 //   await sim.init(p => ...);   // p: { phase: 'download', loaded, total } | { phase: 'compile' } | { phase: 'ready' }
 //   const r = await sim.run({ files: { 'design.v': src, 'tb.v': tb }, top: 'tb', timeoutMs: 10000, onLog });
 //   sim.stop();                 // ends the current run (status 'stopped')
+//   sim.preload();              // start init when the browser is idle (call on page open)
+//   registerCache();            // install the /practice/ Service Worker (instant repeat visits)
 //
 // run() resolves with:
 //   { status: 'done', stage: 'preprocess' | 'compile' | 'simulate', exitCode, ok,
@@ -13,7 +15,13 @@
 //   { status: 'output-limit', log, truncated: true }   (output passed maxOutput; killed too)
 // It rejects only if the simulator itself fails (for example, WASM can't load).
 
-export const SIM_VERSION = 'v1';
+export const SIM_VERSION = 'v1'; // keep in step with wasm-build/build.sh and ../sw.js
+
+export function registerCache() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register(new URL('../sw.js', import.meta.url), { scope: new URL('../', import.meta.url).pathname })
+    .catch(() => { /* caching is optional: the simulator still works without it */ });
+}
 
 export function createSim({ version = SIM_VERSION } = {}) {
   const workerUrl = new URL('./worker.js', import.meta.url);
@@ -77,20 +85,33 @@ export function createSim({ version = SIM_VERSION } = {}) {
     worker.terminate();
     const log = current.log;
     finish(status === 'output-limit' ? { status, log, truncated: true } : { status, log });
-    spawn().catch(() => {});
+    spawn().catch(() => { worker?.terminate(); ready = null; });
   }
 
   return {
     get busy() { return current !== null; },
 
+    // Safe to call again after preload() or after a failure (it retries).
     init(onProgress) {
-      progressCb = onProgress ?? null;
-      return ready ?? spawn();
+      if (onProgress) progressCb = onProgress;
+      if (typeof WebAssembly !== 'object' || typeof Worker !== 'function') {
+        return Promise.reject(new Error('this browser does not support WebAssembly workers'));
+      }
+      if (!ready) {
+        spawn().catch(() => { worker?.terminate(); ready = null; });
+      }
+      return ready;
+    },
+
+    preload() {
+      const go = () => this.init().catch(() => {});
+      if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 3000 });
+      else setTimeout(go, 500);
     },
 
     async run({ files, top, timeoutMs = 10_000, maxOutput = 200_000, onLog } = {}) {
       if (current) throw new Error('a run is already in progress');
-      await (ready ?? spawn());
+      await this.init();
       return new Promise((resolve, reject) => {
         const id = nextId++;
         current = { id, log: [], onLog, resolve, reject };
