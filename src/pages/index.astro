@@ -101,17 +101,18 @@ const trackCount = (await getTracks()).length;
 						class="absolute inset-y-0 right-0 -z-10 h-full w-52 object-cover object-[50%_8%] transition-transform duration-500 group-hover:scale-110"
 					/>
 					<span class="absolute inset-0 -z-10 bg-linear-to-r from-text from-40% via-text/40 via-60% to-transparent" aria-hidden="true"></span>
-					<span>
-						<span class="flex items-center gap-3 font-display text-lg font-bold whitespace-nowrap text-canvas">
-							Start learning VLSI
-							<span
-								class="flex h-10 w-10 items-center justify-center rounded-full bg-gold text-text shadow-[0_0_20px] shadow-gold/60 ring-4 ring-gold/25 transition duration-300 group-hover:scale-110 group-hover:shadow-gold"
-								aria-hidden="true"
-							>
-								<svg class="animate-nudge-r h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-							</span>
+					<!-- Arrow centred on the card (not on the title line), level with the Practice tile's arrow. -->
+					<span class="flex items-center gap-3">
+						<span>
+							<span class="block font-display text-lg font-bold whitespace-nowrap text-canvas">Start learning VLSI</span>
+							<span class="mt-0.5 block text-xs font-medium whitespace-nowrap text-canvas/80">{trackCount} tracks · videos + PDF notes</span>
 						</span>
-						<span class="mt-0.5 block text-xs font-medium whitespace-nowrap text-canvas/80">{trackCount} tracks · videos + PDF notes</span>
+						<span
+							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-text shadow-[0_0_20px] shadow-gold/60 ring-4 ring-gold/25 transition duration-300 group-hover:scale-110 group-hover:shadow-gold"
+							aria-hidden="true"
+						>
+							<svg class="animate-nudge-r h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+						</span>
 					</span>
 				</a>
 				<a
