@@ -91,6 +91,42 @@
 .practice .raw pre { margin: 6px 0 0; padding: 10px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px;
   font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
 
+/* Theme toggle (moon in light mode, sun in dark mode). */
+.practice .icon-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9999px;
+  border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.practice .icon-btn:hover { color: var(--primary); border-color: var(--secondary); }
+.practice .icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.practice .icon-sun { display: none; }
+.practice.dark .icon-sun { display: block; }
+.practice.dark .icon-moon { display: none; }
+
+/* Dark mode: the two panels go dark; the page around them stays the site's. */
+.practice.dark {
+  --line: #21383e;
+  --muted: rgb(230 238 240 / 0.72);
+  --pass: #4ade80;
+  --pass-bg: #0f2e22;
+  --fail: #fda4af;
+  --fail-bg: #3a1622;
+  --primary: #5fd4ee;
+  --canvas: #0f2227;
+  --blush: #3b2a2a;
+  --secondary: #3b6670;
+}
+.practice.dark .panel { background: #0b1a1e; color: #e6eef0; border-color: var(--line); }
+.practice.dark .panel :is(.text-text, h1, h2) { color: #e6eef0; }
+.practice.dark .panel .text-primary { color: var(--primary); }
+.practice.dark .panel [class*="text-text/"] { color: var(--muted); }
+.practice.dark .statement { color: rgb(230 238 240 / 0.9); }
+.practice.dark .statement h3 { color: #e6eef0; }
+.practice.dark .panel code { background: #ffffff14; }
+.practice.dark .btn-primary { background: #0e7490; }
+.practice.dark .btn-primary:hover:not(:disabled) { background: #0891b2; }
+.practice.dark .btn-secondary { background: transparent; color: #e6eef0; }
+.practice.dark .notice { color: #ffe4e1; }
+.practice.dark .pass .badge, .practice.dark .fail .badge { color: #0b1a1e; }
+.practice.dark .sim-status-bar { accent-color: #5fd4ee; }
+
 /* Below lg: stack everything, normal page scrolling. */
 @media (max-width: 1023.98px) {
   .practice .layout { grid-template-columns: 1fr; }

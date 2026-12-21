@@ -77,7 +77,7 @@ PLAYWRIGHT_FROM=/path/to/package.json node test/cache-test.mjs chrome    # or fi
 
 ## Practice page and tests
 
-- `src/pages/practice/index.astro` (site layout and nav, styles in `src/styles/practice.css`) + `public/practice/app.js`: the problem page (one problem: `public/practice/problems/counter-4bit.js`). The editor is CodeMirror 6, bundled once into `public/practice/vendor/editor-v1.js` by `practice-editor/` (`cd practice-editor && npm install && npm run build`; self-hosted, no CDN).
+- `src/pages/practice/index.astro` (site layout and nav, styles in `src/styles/practice.css`) + `public/practice/app.js`: the problem page (one problem: `public/practice/problems/counter-4bit.js`). The editor is CodeMirror 6, bundled once into `public/practice/vendor/editor-v2.js` by `practice-editor/` (`cd practice-editor && npm install && npm run build`; self-hosted, no CDN).
 - Problem format: see the comment at the top of `problems/counter-4bit.js`. The testbench prints `TEST <n> PASS | <what>` or `TEST <n> FAIL expected=<v> got=<v> | <what>`, then `SUMMARY <passed>/<total>`. Each test should start from a fresh reset, so one bug fails only the tests about it.
 - Reference solutions live in `test/solutions/<id>.v` (not deployed, so answers aren't shipped).
 

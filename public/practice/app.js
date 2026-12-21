@@ -1,6 +1,6 @@
 // Practice problem page: editor + hidden testbench + in-browser simulator.
 import problem from './problems/counter-4bit.js';
-import { createEditor } from './vendor/editor-v1.js';
+import { createEditor } from './vendor/editor-v2.js';
 import { createSim, registerCache } from './sim/sim.js';
 import { mountSimStatus } from './sim/loader.js';
 
@@ -22,7 +22,9 @@ const storageKey = `practice:${problem.id}:code`;
 const load = () => { try { return localStorage.getItem(storageKey); } catch { return null; } };
 const save = code => { try { localStorage.setItem(storageKey, code); } catch { /* private mode etc. */ } };
 let saveTimer;
+const root = $('practice');
 const editor = createEditor({
+  dark: root.classList.contains('dark'), // set before paint by the page
   parent: $('editor'),
   doc: load() ?? problem.starter,
   onRun: () => run(),
@@ -33,6 +35,23 @@ $('reset-code').addEventListener('click', () => {
   editor.setValue(problem.starter);
   editor.setErrors([]);
   editor.focus();
+});
+
+// ---- Dark mode (panels + editor), remembered in this browser ----
+const themeBtn = $('theme');
+const applyTheme = dark => {
+  root.classList.toggle('dark', dark);
+  editor.setDark(dark);
+  themeBtn.setAttribute('aria-pressed', String(dark));
+  const label = dark ? 'Light mode' : 'Dark mode';
+  themeBtn.setAttribute('aria-label', label);
+  themeBtn.title = label;
+};
+applyTheme(root.classList.contains('dark'));
+themeBtn.addEventListener('click', () => {
+  const dark = !root.classList.contains('dark');
+  applyTheme(dark);
+  try { localStorage.setItem('practice:theme', dark ? 'dark' : 'light'); } catch { /* ignore */ }
 });
 
 // ---- Simulator: cache for repeat visits, load when the browser is idle ----
