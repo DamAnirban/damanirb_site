@@ -1,0 +1,66 @@
+# Icarus Verilog → WebAssembly
+
+Builds the in-browser Verilog simulator used by `/practice/`. Everything runs on the visitor's machine; there is no server.
+
+## Pinned versions
+
+| Item | Version |
+| --- | --- |
+| Icarus Verilog | <https://github.com/steveicarus/iverilog> commit `1d2aa1b6fa0add7723c99d624a9df01d3dec9282` (master, 2026-08-10) |
+| Emscripten | 6.0.6, via the official Docker image `emscripten/emsdk:6.0.6` |
+| Port patch | `patches/iverilog-wasm-port.patch`, SHA-256 `7ec42204beae0926d51a6ba2a9091a2b8a35d9cec9159f3d41d0e6d6bf3a109b` |
+
+The build is reproducible: the 2026-12-21 build matched the SHA-256 hashes published by noslacklabs/engine-recipe (`expected.sha256`) byte for byte.
+
+The latest Icarus stable tag is `v13_0`, but the port patch conflicts there. Moving to it (and to emsdk 7.x) is a later step.
+
+## How it works
+
+`iverilog` is only a driver: it runs `ivlpp` (preprocessor) and `ivl` (compiler) as subprocesses, and `ivl` and `vvp` load plugins with `dlopen`. None of that works in a browser. So:
+
+- `ivlpp`, `ivl` and `vvp` are built as three separate WASM modules (`MODULARIZE`, `EXPORT_ES6`, `INVOKE_RUN=0`, `ALLOW_MEMORY_GROWTH`, the in-memory FS exported through `EXPORTED_RUNTIME_METHODS=callMain,FS`, max memory 2 GB, `-O3`, `ENVIRONMENT=web,worker,node`). No pthreads, so no COOP/COEP headers are needed.
+- JavaScript runs the pipeline the driver would (`test/pipeline.mjs`): write sources into the in-memory FS, run `ivlpp -L` (keeps line info for error messages), feed its output to `ivl` with the same config file the driver writes (`-g2012`), then run the `.vvp` file in `vvp`.
+- The `vvp.tgt` code generator is linked statically into `ivl`. The `system.vpi`, `v2005_math.vpi` and `v2009.vpi` modules are linked into `vvp` (and `ivl`, for compile-time checks), through a small lookup table (`wasm/builtin_vpi.cc` in the patch). `$display`, `$monitor`, `$finish`, `$time`, `$random`, `$dumpfile`/`$dumpvars` and math functions all work. `va_math.vpi` (Verilog-AMS) is not included.
+- Build-time helpers (`draw_tt`, flex/bison output) run natively. The patch builds them with the host compiler (`BUILDCC`) and cross-compiles everything else.
+- An Emscripten instance can run `main()` only once, so every run creates fresh instances from cached, already-compiled `WebAssembly.Module`s. That is cheap.
+
+### Patches applied
+
+`patches/iverilog-wasm-port.patch` is taken unchanged from [noslacklabs/engine-recipe](https://github.com/noslacklabs/engine-recipe). It is adapted from the `wasm` work in the GPL fork [AlexMercer12138/iverilog](https://github.com/AlexMercer12138/iverilog); credit for the original port is theirs. It adds `configure --enable-wasm` and a `make wasm-runtime` target, and makes `t-dll.cc` and the `vpi_modules.cc` files use the static target and VPI table under `__EMSCRIPTEN__`. `build-in-container.sh` then switches the target environment from `node` to `web,worker,node`.
+
+## Rebuild
+
+Needs Docker and Node 22+.
+
+```bash
+./build.sh
+```
+
+This builds the Docker image, clones the pinned Icarus commit into `work/`, applies the patch, builds into `out/`, runs the Node test, then copies the files to `../public/practice/sim/` as `ivlpp-v1.mjs`, `ivlpp-v1.wasm`, and so on. Bump `SIM_VERSION` in `build.sh` whenever the files change, so browsers and the Service Worker pick up the new ones. It takes roughly 15–30 minutes on first run.
+
+Test the built files on their own:
+
+```bash
+node test/counter-test.mjs out            # raw build output
+node test/counter-test.mjs ../public/practice/sim -v1
+```
+
+## Sizes (v1)
+
+| File | Raw | Brotli -q11 |
+| --- | ---: | ---: |
+| ivl-v1.wasm | 1,864,874 | 486,032 |
+| vvp-v1.wasm | 1,188,553 | 310,892 |
+| ivlpp-v1.wasm | 100,875 | 35,465 |
+| ivl-v1.mjs | 66,279 | 16,817 |
+| vvp-v1.mjs | 64,852 | 16,530 |
+| ivlpp-v1.mjs | 59,990 | 15,157 |
+| **Total** | **3.35 MB** | **0.88 MB** |
+
+## License
+
+Icarus Verilog is free software under the GNU General Public License, version 2 or later. Copyright (c) 1999-2026 Stephen Williams and others.
+
+The WebAssembly files served from `/practice/sim/` (`ivlpp`, `ivl`, `vvp` `.wasm` and their `.mjs` glue) are built from Icarus Verilog and covered by the same license. Their complete corresponding source is the upstream commit pinned above, plus `patches/iverilog-wasm-port.patch` and the build scripts in this folder. The patch and build scripts are distributed under GPL-2.0-or-later.
+
+The rest of the website (pages, styles, the practice UI and problem content) is separate work that talks to the simulator only through files in its in-memory file system, and it is not covered by this notice.
