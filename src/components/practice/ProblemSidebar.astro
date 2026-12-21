@@ -1,15 +1,19 @@
 ---
-// Left navigation for practice pages: a flat, full-height column at the
-// screen's left edge (not a card). Top: the Playground. Below: the problem set
-// by section. The current page is highlighted; solved ones get a tick (from localStorage,
-// by public/practice/app.js). Collapsible to a slim rail; the choice is saved
-// in this browser. Below lg it sits above the problem and starts collapsed.
+// Left navigation for every practice page: a flat, full-height column at the
+// screen's left edge (not a card), in two sections under a "Practice" header:
+//   1. Playground: a tile that opens /practice/playground/
+//   2. Problems: the problem set by topic, with solved ticks and a count
+// Solved state comes from localStorage (marked here on load and by
+// public/practice/app.js after a run). Collapsible to a slim rail that still
+// has a Playground icon; the choice is saved. Below lg it sits above the page
+// and starts collapsed.
 import { SECTIONS, PROBLEMS } from '../../data/practice/index.js';
 
 interface Props {
 	current: string; // a problem id, or 'playground'
 }
 const { current } = Astro.props;
+const onPlayground = current === 'playground';
 ---
 
 <aside id="problem-nav" class="sidebar" aria-label="Practice">
@@ -23,53 +27,84 @@ const { current } = Astro.props;
 			if (wide ? saved === 'collapsed' : true) nav.classList.add('collapsed');
 		})();
 	</script>
+
 	<div class="sidebar-head">
-		<span class="sidebar-title">Practice</span>
+		<a href={`/practice/${PROBLEMS[0].id}/`} class="sb-brand">
+			<span class="sb-eyebrow"><span class="sb-dash" aria-hidden="true"></span>Practice</span>
+			<span class="sb-tagline">Verilog in your browser</span>
+		</a>
 		<button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-controls="problem-list" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
 			<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path class="chev" d="M15 10l-2 2 2 2" />
 			</svg>
 		</button>
 	</div>
-	<nav id="problem-list" class="sidebar-list" aria-label="Practice">
-		<a href="/practice/playground/" class="sidebar-playground" aria-current={current === 'playground' ? 'page' : undefined}>
-			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" /></svg>
-			<span>
-				<span class="block">Playground</span>
-				<span class="sidebar-sub">Your own files: compile and run</span>
-			</span>
+
+	<!-- Collapsed rail: the two sections as icons. -->
+	<div class="sb-rail">
+		<a href="/practice/playground/" class="sb-rail-btn" aria-current={onPlayground ? 'page' : undefined} aria-label="Playground" title="Playground">
+			<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" /></svg>
 		</a>
-		<p class="sidebar-label">Problem set <span class="sidebar-count">{PROBLEMS.length}</span></p>
-		{
-			SECTIONS.map((section) => (
-				<div class="sidebar-section">
-					<h2>{section.title}</h2>
-					<ol>
-						{section.problems.map((p) => (
-							<li>
-								<a
-									href={`/practice/${p.id}/`}
-									data-problem={p.id}
-									aria-current={p.id === current ? 'page' : undefined}
-								>
-									<span class="tick" aria-hidden="true" />
-									<span class="sr-only solved-label">Solved: </span>
-									<span class="name">{p.title}</span>
-									<span class={`level level-${p.difficulty.toLowerCase()}`} title={p.difficulty}>
-										{p.difficulty[0]}
-									</span>
-								</a>
-							</li>
-						))}
-					</ol>
-				</div>
-			))
-		}
+		<button type="button" class={`sb-rail-btn${onPlayground ? '' : ' current'}`} data-expand aria-label="Show problems" title="Problems">
+			<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></svg>
+		</button>
+	</div>
+
+	<nav id="problem-list" class="sidebar-list" aria-label="Practice">
+		<section class="sb-group" aria-labelledby="sb-playground">
+			<h2 id="sb-playground" class="sb-group-title">
+				<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" /></svg>
+				Playground
+			</h2>
+			<a href="/practice/playground/" class="sb-tile sidebar-playground" aria-current={onPlayground ? 'page' : undefined}>
+				<span class="sb-tile-text">
+					<span class="sb-tile-title">{onPlayground ? 'You’re in the playground' : 'Open playground'}</span>
+					<span class="sb-tile-sub">Your own design and testbench, any number of files. Compile, run, read the logs.</span>
+				</span>
+				{!onPlayground && <span class="sb-tile-arrow" aria-hidden="true">→</span>}
+			</a>
+		</section>
+
+		<section class="sb-group" aria-labelledby="sb-problems">
+			<h2 id="sb-problems" class="sb-group-title">
+				<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" /></svg>
+				Problems
+				<span class="sb-progress"><span id="solved-count">0</span>/{PROBLEMS.length} solved</span>
+			</h2>
+			<p class="sb-group-sub">Write the module; a hidden testbench checks it.</p>
+			{
+				SECTIONS.map((section) => (
+					<div class="sidebar-section">
+						<h3>{section.title}</h3>
+						<ol>
+							{section.problems.map((p) => (
+								<li>
+									<a
+										href={`/practice/${p.id}/`}
+										data-problem={p.id}
+										aria-current={p.id === current ? 'page' : undefined}
+									>
+										<span class="tick" aria-hidden="true" />
+										<span class="sr-only solved-label">Solved: </span>
+										<span class="name">{p.title}</span>
+										<span class={`level level-${p.difficulty.toLowerCase()}`} title={p.difficulty}>
+											{p.difficulty[0]}
+										</span>
+									</a>
+								</li>
+							))}
+						</ol>
+					</div>
+				))
+			}
+		</section>
 	</nav>
+
 	<script is:inline>
 		(() => {
 			const nav = document.getElementById('problem-nav');
 			const btn = document.getElementById('sidebar-toggle');
+			const wide = () => matchMedia('(min-width: 1024px)').matches;
 			const sync = () => {
 				const collapsed = nav.classList.contains('collapsed');
 				const label = collapsed ? 'Show sidebar' : 'Collapse sidebar';
@@ -77,14 +112,27 @@ const { current } = Astro.props;
 				btn.setAttribute('aria-label', label);
 				btn.title = label;
 			};
-			sync();
-			btn.addEventListener('click', () => {
-				nav.classList.toggle('collapsed');
+			const setCollapsed = collapsed => {
+				nav.classList.toggle('collapsed', collapsed);
 				sync();
-				if (matchMedia('(min-width: 1024px)').matches) {
-					try { localStorage.setItem('practice:sidebar', nav.classList.contains('collapsed') ? 'collapsed' : 'open'); } catch {}
+				if (wide()) { try { localStorage.setItem('practice:sidebar', collapsed ? 'collapsed' : 'open'); } catch {} }
+			};
+			sync();
+			btn.addEventListener('click', () => setCollapsed(!nav.classList.contains('collapsed')));
+			nav.querySelector('[data-expand]').addEventListener('click', () => setCollapsed(false));
+
+			// Solved ticks and count (app.js calls this again after a run).
+			window.practiceMarkSolved = () => {
+				let solved = 0;
+				for (const link of nav.querySelectorAll('[data-problem]')) {
+					let done = false;
+					try { done = localStorage.getItem(`practice:${link.dataset.problem}:solved`) === '1'; } catch {}
+					link.classList.toggle('solved', done);
+					if (done) solved++;
 				}
-			});
+				document.getElementById('solved-count').textContent = solved;
+			};
+			window.practiceMarkSolved();
 		})();
 	</script>
 </aside>

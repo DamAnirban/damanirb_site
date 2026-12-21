@@ -91,43 +91,70 @@
 .practice .raw pre { margin: 6px 0 0; padding: 10px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px;
   font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
 
-/* Problem set sidebar (src/components/practice/ProblemSidebar.astro): a flat
-   column flush with the screen's left edge, not a card like the two panels. */
-.practice .sidebar { flex-shrink: 0; width: 236px; display: flex; flex-direction: column; min-height: 0;
+/* Practice sidebar (src/components/practice/ProblemSidebar.astro): a flat
+   column flush with the screen's left edge, not a card like the two panels.
+   Header "Practice", then two sections: Playground (a tile) and Problems. */
+.practice .sidebar { flex-shrink: 0; width: 244px; display: flex; flex-direction: column; min-height: 0;
   background: #f5ece8; border-right: 1px solid var(--line); transition: width 0.18s ease; }
-.practice .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 10px 8px 16px; }
-.practice .sidebar-title { font-family: var(--font-display, inherit); font-size: 14px; font-weight: 600; white-space: nowrap; }
-.practice .sidebar-count { margin-left: 4px; font-size: 11px; font-weight: 600; color: var(--muted);
-  background: #0e21260d; border-radius: 999px; padding: 1px 7px; }
+.practice .sidebar-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 16px 10px 14px 16px;
+  border-bottom: 1px solid var(--line); }
+.practice .sb-brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: inherit; }
+.practice .sb-eyebrow { display: flex; align-items: center; gap: 8px; font-family: var(--font-display, inherit); font-size: 13px; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--primary); white-space: nowrap; }
+.practice .sb-dash { width: 18px; height: 2px; border-radius: 2px; background: var(--color-coral, #e37c78); }
+.practice .sb-tagline { font-size: 12px; color: var(--muted); padding-left: 26px; white-space: nowrap; }
+.practice .sb-brand:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
 .practice .sidebar-toggle { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px;
   border: 0; background: transparent; color: var(--muted); cursor: pointer; }
 .practice .sidebar-toggle:hover { color: var(--primary); background: #00607812; }
 .practice .sidebar-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .practice .sidebar-toggle .chev { transition: transform 0.18s ease; transform-origin: 14px 12px; }
-.practice .sidebar-list { overflow: auto; padding: 0 8px 16px; }
-.practice .sidebar-section { margin-top: 10px; }
-.practice .sidebar-section h2 { padding: 0 8px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.practice .sidebar-list { overflow: auto; padding: 0 10px 16px; }
+
+/* Sections. */
+.practice .sb-group { padding: 14px 0 6px; }
+.practice .sb-group + .sb-group { border-top: 1px solid var(--line); }
+.practice .sb-group-title { display: flex; align-items: center; gap: 7px; padding: 0 6px 8px; font-family: var(--font-display, inherit);
+  font-size: 14px; font-weight: 700; color: var(--color-text, #0e2126); }
+.practice .sb-group-title svg { color: var(--primary); flex-shrink: 0; }
+.practice .sb-progress { margin-left: auto; font-family: var(--font, inherit); font-size: 11px; font-weight: 600; color: var(--muted);
+  background: #0e21260d; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.practice .sb-group-sub { margin: -4px 6px 4px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+
+/* Playground tile: clearly a button. */
+.practice .sb-tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: inherit;
+  background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 2px #0e21260f; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.practice .sb-tile:hover { border-color: var(--secondary); box-shadow: 0 3px 10px #0e21261a; transform: translateY(-1px); }
+.practice .sb-tile[aria-current="page"] { border-color: var(--primary); box-shadow: inset 3px 0 0 var(--primary); transform: none; }
+.practice .sb-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.practice .sb-tile-title { font-size: 14px; font-weight: 600; color: var(--primary); }
+.practice .sb-tile[aria-current="page"] .sb-tile-title { color: inherit; }
+.practice .sb-tile-sub { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.practice .sb-tile-arrow { margin-left: auto; font-size: 16px; color: var(--primary); transition: transform 0.15s; }
+.practice .sb-tile:hover .sb-tile-arrow { transform: translateX(2px); }
+.practice .sb-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Problem topics and rows. */
+.practice .sidebar-section { margin-top: 8px; }
+.practice .sidebar-section h3 { padding: 4px 6px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .practice .sidebar ol a { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px;
   padding: 6px 8px; border-radius: 6px; font-size: 14px; line-height: 1.3; color: inherit; }
 .practice .sidebar ol a:hover { background: #0e21260a; }
 .practice .sidebar ol a[aria-current="page"] { background: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--primary), 0 1px 2px #0e212614; }
-.practice .sidebar a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.practice .sidebar ol a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 
-/* Sidebar top: the Playground link, then the problem set label. */
-.practice .sidebar-playground { display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 6px; padding: 8px; border-radius: 6px;
-  font-size: 14px; font-weight: 600; line-height: 1.3; color: inherit; }
-.practice .sidebar-playground svg { margin-top: 1px; color: var(--primary); flex-shrink: 0; }
-.practice .sidebar-playground:hover { background: #0e21260a; }
-.practice .sidebar-playground[aria-current="page"] { background: #fff; box-shadow: inset 3px 0 0 var(--primary), 0 1px 2px #0e212614; }
-.practice .sidebar-sub { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
-.practice .sidebar-label { margin: 6px 0 0; padding: 10px 8px 0; border-top: 1px solid var(--line);
-  font-family: var(--font-display, inherit); font-size: 13px; font-weight: 600; }
-
-/* Collapsed: a slim rail with just the toggle. */
-.practice .sidebar.collapsed { width: 48px; }
-.practice .sidebar.collapsed .sidebar-head { justify-content: center; padding: 12px 0 8px; }
-.practice .sidebar.collapsed :is(.sidebar-title, .sidebar-list) { display: none; }
+/* Collapsed: a slim rail with the toggle and one icon per section. */
+.practice .sb-rail { display: none; }
+.practice .sidebar.collapsed { width: 52px; }
+.practice .sidebar.collapsed .sidebar-head { justify-content: center; padding: 12px 0 10px; }
+.practice .sidebar.collapsed :is(.sb-brand, .sidebar-list) { display: none; }
 .practice .sidebar.collapsed .chev { transform: scaleX(-1); }
+.practice .sidebar.collapsed .sb-rail { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px; }
+.practice .sb-rail-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 0; background: none;
+  color: var(--muted); cursor: pointer; }
+.practice .sb-rail-btn:hover { color: var(--primary); background: #00607812; }
+.practice .sb-rail-btn:is([aria-current="page"], .current) { color: var(--primary); background: #fff; box-shadow: 0 1px 2px #0e212614; }
+.practice .sb-rail-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 
 .practice .tick { width: 14px; height: 14px; border-radius: 999px; border: 2px solid #0e212626; position: relative; }
 .practice .solved .tick { background: var(--pass); border-color: var(--pass); }
@@ -219,12 +246,14 @@
 .practice.dark .pass .badge, .practice.dark .fail .badge { color: #0b1a1e; }
 .practice.dark .sim-status-bar { accent-color: #5fd4ee; }
 .practice.dark .sidebar { background: #08161a; color: #e6eef0; }
-.practice.dark .sidebar-count { background: #ffffff14; }
+.practice.dark .sb-group-title { color: #e6eef0; }
+.practice.dark .sb-progress { background: #ffffff14; }
+.practice.dark .sb-tile { background: #0f2328; box-shadow: none; }
+.practice.dark .sb-tile:hover { box-shadow: 0 3px 10px #00000055; }
 .practice.dark .sidebar ol a:hover { background: #ffffff0d; }
 .practice.dark .sidebar ol a[aria-current="page"] { background: #0f2328; box-shadow: inset 3px 0 0 var(--primary); }
+.practice.dark .sb-rail-btn:is([aria-current="page"], .current) { background: #0f2328; box-shadow: none; }
 .practice.dark .tick { border-color: #ffffff33; }
-.practice.dark .sidebar-playground:hover { background: #ffffff0d; }
-.practice.dark .sidebar-playground[aria-current="page"] { background: #0f2328; box-shadow: inset 3px 0 0 var(--primary); }
 .practice.dark .tab.active { background: #0b1a1e; }
 .practice.dark .tab-close:hover { background: #ffffff14; }
 .practice.dark .tab-input { background: #0f2227; color: #e6eef0; }
@@ -238,15 +267,16 @@
 /* Below lg: stack everything, normal page scrolling. */
 /* Laptop widths: narrower sidebar. */
 @media (max-width: 1279.98px) {
-  .practice .sidebar:not(.collapsed) { width: 210px; }
+  .practice .sidebar:not(.collapsed) { width: 224px; }
 }
 
 @media (max-width: 1023.98px) {
   .practice .layout { grid-template-columns: 1fr; }
-  /* The sidebar becomes a full-width bar above the problem. */
+  /* The sidebar becomes a full-width bar above the page. */
   .practice .sidebar, .practice .sidebar.collapsed, .practice .sidebar:not(.collapsed) { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .practice .sidebar.collapsed .sidebar-head { justify-content: space-between; padding: 10px 10px 10px 16px; }
-  .practice .sidebar.collapsed .sidebar-title { display: inline; }
+  .practice .sidebar.collapsed .sidebar-head { justify-content: space-between; align-items: center; padding: 10px 10px 10px 16px; border-bottom: 0; }
+  .practice .sidebar.collapsed .sb-brand { display: flex; }
+  .practice .sidebar.collapsed .sb-rail { display: none; }
   .practice .sidebar .chev { transform: rotate(-90deg); }
   .practice .sidebar.collapsed .chev { transform: rotate(90deg); }
   .practice .workspace { grid-template-rows: auto 380px auto; }

@@ -11,13 +11,8 @@ import {
 const problem = JSON.parse($('problem-data').textContent);
 const solvedKey = `practice:${problem.id}:solved`;
 
-// Mark solved problems in the sidebar (and keep it in step after a run).
-function markSolved() {
-  for (const link of document.querySelectorAll('[data-problem]')) {
-    link.classList.toggle('solved', store.get(`practice:${link.dataset.problem}:solved`) === '1');
-  }
-}
-markSolved();
+// The sidebar marks solved problems on load; refresh it after a solve.
+const markSolved = () => window.practiceMarkSolved?.();
 
 // ---- Editor (code saved in this browser only) ----
 const storageKey = `practice:${problem.id}:code`;
