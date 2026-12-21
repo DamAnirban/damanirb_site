@@ -10,6 +10,7 @@
 const SIM_VERSION = 'v1';
 const BIN_CACHE = `practice-sim-${SIM_VERSION}`;
 const PAGE_CACHE = 'practice-pages';
+const SCOPE = new URL(self.registration.scope).pathname; // "/practice/"
 const BIN = new URL('sim/bin/', self.registration.scope).pathname;
 const BIN_FILES = ['ivlpp', 'ivl', 'vvp']
   .flatMap(n => [`${n}-${SIM_VERSION}.wasm`, `${n}-${SIM_VERSION}.mjs`])
@@ -35,7 +36,9 @@ self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== location.origin) return;
+  // Only /practice/ files. Pages here also load site-wide files (favicon,
+  // fonts, /_astro/ CSS): leave those to the browser and Netlify's caching.
+  if (url.origin !== location.origin || !url.pathname.startsWith(SCOPE)) return;
 
   if (url.pathname.startsWith(BIN)) {
     event.respondWith((async () => {

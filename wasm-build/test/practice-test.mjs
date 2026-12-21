@@ -141,9 +141,26 @@ for (const id of ids) {
   out.allProblems[id] = { allPass: /All \d+ tests passed/.test(r.text) && r.fail === 0, ticked };
   if (shots && id === 'seq-detector-101') await page.screenshot({ path: `${shots}/practice-sidebar-${which}.png` });
 }
-await page.goto(`${origin}/practice/`);
-out.overviewSolved = await page.textContent('#solved-count');
-if (shots) await page.screenshot({ path: `${shots}/practice-overview-${which}.png`, fullPage: true });
+// /practice opens the first problem.
+await page.goto(`${origin}/practice`);
+await page.waitForURL('**/practice/mux2/');
+out.redirect = new URL(page.url()).pathname;
+
+// The sidebar collapses to a rail, and stays collapsed on the next page.
+await page.waitForSelector('#sidebar-toggle');
+await page.click('#sidebar-toggle');
+await page.waitForTimeout(400); // width animation
+const railWidth = await page.evaluate(() => document.getElementById('problem-nav').getBoundingClientRect().width);
+await page.goto(`${origin}/practice/full-adder/`);
+await page.waitForSelector('#problem-nav');
+out.sidebar = {
+  railWidth,
+  collapsedAfterNav: await page.evaluate(() => document.getElementById('problem-nav').classList.contains('collapsed')),
+  expanded: await page.getAttribute('#sidebar-toggle', 'aria-expanded'),
+  leftEdge: await page.evaluate(() => document.getElementById('problem-nav').getBoundingClientRect().left),
+};
+if (shots) await page.screenshot({ path: `${shots}/practice-collapsed-${which}.png` });
+await page.click('#sidebar-toggle'); // open again for later checks
 
 // Mobile layout screenshot.
 if (shots) {
@@ -171,7 +188,8 @@ const checks = [
   ['5. VCD offered as a download and valid', out.vcd?.valid === true && out.vcd.name === 'waves.vcd'],
   ['6. reload: controlled by Service Worker, zero .wasm requests', out.reload.controlled && out.reload.newWasmRequests === 0],
   ['all 6 problems: reference passes, sidebar ticks it', Object.values(out.allProblems).length === 6 && Object.values(out.allProblems).every(p => p.allPass && p.ticked)],
-  ['overview shows 6 of 6 solved', out.overviewSolved === '6'],
+  ['/practice opens the first problem', out.redirect === '/practice/mux2/'],
+  ['sidebar collapses to a rail at the left edge and stays collapsed', out.sidebar.railWidth < 60 && out.sidebar.collapsedAfterNav && out.sidebar.expanded === 'false' && out.sidebar.leftEdge === 0],
   ['no page errors', errors.length === 0],
 ];
 let failed = 0;

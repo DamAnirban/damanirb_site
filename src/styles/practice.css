@@ -20,7 +20,7 @@
 .practice code { font-size: 0.9em; background: #00607810; padding: 0.1em 0.35em; border-radius: 4px; }
 
 /* Desktop: problem | editor + results, filling the viewport under the nav. */
-.practice .layout { display: grid; grid-template-columns: 228px minmax(300px, 2fr) 3fr; gap: 16px; min-height: 0; flex: 1; }
+.practice .layout { display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; gap: 16px; min-height: 0; flex: 1; }
 .practice .panel { min-height: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .practice .problem { overflow: auto; padding: 20px 24px; }
 
@@ -91,21 +91,35 @@
 .practice .raw pre { margin: 6px 0 0; padding: 10px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px;
   font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
 
-/* Problem set sidebar (src/components/practice/ProblemSidebar.astro). */
-.practice .sidebar { overflow: auto; padding: 14px 10px; }
-.practice .sidebar summary { list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 8px 8px; }
-.practice .sidebar summary::-webkit-details-marker { display: none; }
-.practice .sidebar-count { font-size: 12px; color: var(--muted); }
-.practice .sidebar-all { display: block; padding: 6px 8px; font-size: 13px; color: var(--primary); }
-.practice .sidebar-all:hover { text-decoration: underline; }
-.practice .sidebar-section { margin-top: 12px; }
+/* Problem set sidebar (src/components/practice/ProblemSidebar.astro): a flat
+   column flush with the screen's left edge, not a card like the two panels. */
+.practice .sidebar { flex-shrink: 0; width: 236px; display: flex; flex-direction: column; min-height: 0;
+  background: #f5ece8; border-right: 1px solid var(--line); transition: width 0.18s ease; }
+.practice .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 10px 8px 16px; }
+.practice .sidebar-title { font-family: var(--font-display, inherit); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.practice .sidebar-count { margin-left: 4px; font-size: 11px; font-weight: 600; color: var(--muted);
+  background: #0e21260d; border-radius: 999px; padding: 1px 7px; }
+.practice .sidebar-toggle { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px;
+  border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.practice .sidebar-toggle:hover { color: var(--primary); background: #00607812; }
+.practice .sidebar-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.practice .sidebar-toggle .chev { transition: transform 0.18s ease; transform-origin: 14px 12px; }
+.practice .sidebar-list { overflow: auto; padding: 0 8px 16px; }
+.practice .sidebar-section { margin-top: 10px; }
 .practice .sidebar-section h2 { padding: 0 8px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .practice .sidebar ol a { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px;
-  padding: 6px 8px; border-radius: 8px; font-size: 14px; line-height: 1.3; color: inherit; }
-.practice .sidebar ol a:hover { background: #00607810; }
-.practice .sidebar ol a[aria-current="page"] { background: #00607817; font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
+  padding: 6px 8px; border-radius: 6px; font-size: 14px; line-height: 1.3; color: inherit; }
+.practice .sidebar ol a:hover { background: #0e21260a; }
+.practice .sidebar ol a[aria-current="page"] { background: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--primary), 0 1px 2px #0e212614; }
 .practice .sidebar a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.practice .tick { width: 14px; height: 14px; border-radius: 999px; border: 2px solid var(--line); position: relative; }
+
+/* Collapsed: a slim rail with just the toggle. */
+.practice .sidebar.collapsed { width: 48px; }
+.practice .sidebar.collapsed .sidebar-head { justify-content: center; padding: 12px 0 8px; }
+.practice .sidebar.collapsed :is(.sidebar-title, .sidebar-list) { display: none; }
+.practice .sidebar.collapsed .chev { transform: scaleX(-1); }
+
+.practice .tick { width: 14px; height: 14px; border-radius: 999px; border: 2px solid #0e212626; position: relative; }
 .practice .solved .tick { background: var(--pass); border-color: var(--pass); }
 .practice .solved .tick::after { content: ""; position: absolute; left: 3px; top: 0px; width: 4px; height: 7px;
   border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
@@ -157,8 +171,11 @@
 .practice.dark .notice { color: #ffe4e1; }
 .practice.dark .pass .badge, .practice.dark .fail .badge { color: #0b1a1e; }
 .practice.dark .sim-status-bar { accent-color: #5fd4ee; }
+.practice.dark .sidebar { background: #08161a; color: #e6eef0; }
+.practice.dark .sidebar-count { background: #ffffff14; }
 .practice.dark .sidebar ol a:hover { background: #ffffff0d; }
-.practice.dark .sidebar ol a[aria-current="page"] { background: #ffffff14; }
+.practice.dark .sidebar ol a[aria-current="page"] { background: #0f2328; box-shadow: inset 3px 0 0 var(--primary); }
+.practice.dark .tick { border-color: #ffffff33; }
 .practice.dark .level-easy { color: #86efac; background: #0f2e22; }
 .practice.dark .level-medium { color: #fcd34d; background: #3a2a0f; }
 .practice.dark .level-hard { color: #fda4af; background: #3a1622; }
@@ -167,18 +184,17 @@
 /* Below lg: stack everything, normal page scrolling. */
 /* Laptop widths: narrower sidebar. */
 @media (max-width: 1279.98px) {
-  .practice .layout { grid-template-columns: 200px minmax(280px, 2fr) 3fr; }
-}
-
-@media (min-width: 1024px) {
-  .practice .sidebar summary { pointer-events: none; } /* always open on desktop */
+  .practice .sidebar:not(.collapsed) { width: 210px; }
 }
 
 @media (max-width: 1023.98px) {
   .practice .layout { grid-template-columns: 1fr; }
-  .practice .sidebar summary { cursor: pointer; padding-bottom: 0; }
-  .practice .sidebar[open] summary { padding-bottom: 8px; }
-  .practice .sidebar summary::after { content: "▾"; color: var(--muted); }
+  /* The sidebar becomes a full-width bar above the problem. */
+  .practice .sidebar, .practice .sidebar.collapsed, .practice .sidebar:not(.collapsed) { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .practice .sidebar.collapsed .sidebar-head { justify-content: space-between; padding: 10px 10px 10px 16px; }
+  .practice .sidebar.collapsed .sidebar-title { display: inline; }
+  .practice .sidebar .chev { transform: rotate(-90deg); }
+  .practice .sidebar.collapsed .chev { transform: rotate(90deg); }
   .practice .workspace { grid-template-rows: auto 380px auto; }
   .practice .output { overflow: visible; }
   .practice .btn .shortcut { display: none; }

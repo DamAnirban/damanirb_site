@@ -1,4 +1,5 @@
 ---
+import { PROBLEMS } from '../data/practice/index.js';
 import { LINKEDIN_URL, YOUTUBE_CHANNEL_URL } from '../data/site';
 
 const year = new Date().getUTCFullYear();
@@ -6,7 +7,7 @@ const year = new Date().getUTCFullYear();
 const links = [
 	{ href: '/about', label: 'About' },
 	{ href: '/vlsi', label: 'VLSI' },
-	{ href: '/practice', label: 'Practice' },
+	{ href: `/practice/${PROBLEMS[0].id}/`, label: 'Practice' },
 	{ href: '/blog', label: 'Blog' },
 	{ href: '/contact', label: 'Contact' },
 	{ href: '/privacy-policy', label: 'Privacy Policy' },

@@ -1,7 +1,9 @@
 ---
-// Left navigation for practice problem pages: the problem set by section,
-// current problem highlighted, solved ones ticked (from localStorage, by
-// public/practice/app.js). A <details> so it collapses on small screens.
+// Left navigation for practice problem pages: a flat, full-height column at the
+// screen's left edge (not a card), listing the problem set by section. The
+// current problem is highlighted; solved ones get a tick (from localStorage,
+// by public/practice/app.js). Collapsible to a slim rail; the choice is saved
+// in this browser. Below lg it sits above the problem and starts collapsed.
 import { SECTIONS, PROBLEMS } from '../../data/practice/index.js';
 
 interface Props {
@@ -10,13 +12,26 @@ interface Props {
 const { current } = Astro.props;
 ---
 
-<details id="problem-nav" class="panel sidebar" open>
-	<summary>
-		<span class="font-display text-sm font-semibold text-text">Problem set</span>
-		<span class="sidebar-count">{PROBLEMS.length} problems</span>
-	</summary>
-	<nav aria-label="Problem set">
-		<a href="/practice/" class="sidebar-all">All problems</a>
+<aside id="problem-nav" class="sidebar" aria-label="Problem set">
+	<script is:inline>
+		// Before paint: restore the saved state (desktop), start collapsed on small screens.
+		(() => {
+			const nav = document.getElementById('problem-nav');
+			let saved = null;
+			try { saved = localStorage.getItem('practice:sidebar'); } catch {}
+			const wide = matchMedia('(min-width: 1024px)').matches;
+			if (wide ? saved === 'collapsed' : true) nav.classList.add('collapsed');
+		})();
+	</script>
+	<div class="sidebar-head">
+		<span class="sidebar-title">Problem set <span class="sidebar-count">{PROBLEMS.length}</span></span>
+		<button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-controls="problem-list" aria-expanded="true" aria-label="Collapse problem list" title="Collapse problem list">
+			<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /><path class="chev" d="M15 10l-2 2 2 2" />
+			</svg>
+		</button>
+	</div>
+	<nav id="problem-list" class="sidebar-list" aria-label="Problems">
 		{
 			SECTIONS.map((section) => (
 				<div class="sidebar-section">
@@ -44,7 +59,24 @@ const { current } = Astro.props;
 		}
 	</nav>
 	<script is:inline>
-		// Collapsed by default below lg, where the sidebar stacks above the problem.
-		if (!matchMedia('(min-width: 1024px)').matches) document.getElementById('problem-nav').removeAttribute('open');
+		(() => {
+			const nav = document.getElementById('problem-nav');
+			const btn = document.getElementById('sidebar-toggle');
+			const sync = () => {
+				const collapsed = nav.classList.contains('collapsed');
+				const label = collapsed ? 'Show problem list' : 'Collapse problem list';
+				btn.setAttribute('aria-expanded', String(!collapsed));
+				btn.setAttribute('aria-label', label);
+				btn.title = label;
+			};
+			sync();
+			btn.addEventListener('click', () => {
+				nav.classList.toggle('collapsed');
+				sync();
+				if (matchMedia('(min-width: 1024px)').matches) {
+					try { localStorage.setItem('practice:sidebar', nav.classList.contains('collapsed') ? 'collapsed' : 'open'); } catch {}
+				}
+			});
+		})();
 	</script>
-</details>
+</aside>

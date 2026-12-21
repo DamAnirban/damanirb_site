@@ -77,7 +77,7 @@ PLAYWRIGHT_FROM=/path/to/package.json node test/cache-test.mjs chrome    # or fi
 
 ## Practice page and tests
 
-- Pages: `src/pages/practice/index.astro` (problem-set overview) and `src/pages/practice/[id].astro` (one page per problem, with the problem-set sidebar). `public/practice/app.js` runs the editor, simulator and results, reading the problem from the JSON the page embeds. The editor is CodeMirror 6, bundled once into `public/practice/vendor/editor-v2.js` by `practice-editor/` (`cd practice-editor && npm install && npm run build`; self-hosted, no CDN).
+- Pages: `src/pages/practice/[id].astro`, one page per problem with the collapsible problem-set sidebar. `/practice` redirects to the first problem. `public/practice/app.js` runs the editor, simulator and results, reading the problem from the JSON the page embeds. The editor is CodeMirror 6, bundled once into `public/practice/vendor/editor-v2.js` by `practice-editor/` (`cd practice-editor && npm install && npm run build`; self-hosted, no CDN).
 - Problems: `src/data/practice/problems/*.js`, put in sections by `src/data/practice/index.js`, which documents the format. The testbench prints `TEST <n> PASS | <what>` or `TEST <n> FAIL expected=<v> got=<v> | <what>`, then `SUMMARY <passed>/<total>`. Each test should start from a known state, so one bug fails only the tests about it, and must check edge values (max count, wrap, hold at max).
 - Reference solutions live in `test/solutions/<id>.v` (not deployed, so answers aren't shipped).
 

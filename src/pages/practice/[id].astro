@@ -36,7 +36,7 @@ const data = JSON.stringify({
 	<Fragment slot="head">
 		<link rel="modulepreload" href="/practice/vendor/editor-v2.js" />
 	</Fragment>
-	<section id="practice" class="practice flex flex-col gap-3 px-3 pt-3 pb-4 sm:px-4 lg:h-[calc(100dvh-73px)] lg:min-h-[36rem] lg:px-6">
+	<section id="practice" class="practice flex flex-col lg:h-[calc(100dvh-73px)] lg:min-h-[36rem] lg:flex-row">
 		<script is:inline>
 			// Apply the saved (or system) theme before paint, so the panels don't flash light.
 			(() => {
@@ -45,11 +45,12 @@ const data = JSON.stringify({
 				if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.getElementById('practice').classList.add('dark');
 			})();
 		</script>
+		<ProblemSidebar current={problem.id} />
+
+		<div class="practice-main flex min-w-0 flex-1 flex-col gap-3 px-3 pt-3 pb-4 sm:px-4 lg:pr-6 lg:pl-4">
 		<p class="rounded-xl bg-blush px-4 py-2.5 text-sm text-text lg:hidden">The editor works best on a desktop or laptop.</p>
 
 		<div class="layout">
-			<ProblemSidebar current={problem.id} />
-
 			<section class="panel problem" aria-labelledby="problem-title">
 				<p class="flex items-center gap-3 font-display text-xs font-semibold tracking-[0.2em] text-primary uppercase">
 					<span class="h-0.5 w-6 rounded-full bg-coral" aria-hidden="true"></span>
@@ -98,6 +99,7 @@ const data = JSON.stringify({
 		<p class="shrink-0 text-xs text-text/75">
 			Runs entirely in your browser. Your code never leaves your machine, and it's saved only in this browser.
 		</p>
+		</div>
 	</section>
 
 	<script is:inline type="application/json" id="problem-data" set:html={data} />
