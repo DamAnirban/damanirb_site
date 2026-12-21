@@ -75,6 +75,22 @@ PLAYWRIGHT_FROM=/path/to/package.json node test/cache-test.mjs chrome    # or fi
 
 2026-12-21: all 10 runtime checks and all 5 cache checks pass in Chrome 159 and Firefox 162. Safari/WebKit isn't tested yet: Playwright's WebKit needs system libraries installed with sudo.
 
+## Practice page and tests
+
+- `public/practice/index.html` + `app.js` + `practice.css`: the prototype problem page (one problem: `problems/counter-4bit.js`). The editor is CodeMirror 6, bundled once into `public/practice/vendor/editor-v1.js` by `practice-editor/` (`cd practice-editor && npm install && npm run build`; self-hosted, no CDN).
+- Problem format: see the comment at the top of `problems/counter-4bit.js`. The testbench prints `TEST <n> PASS | <what>` or `TEST <n> FAIL expected=<v> got=<v> | <what>`, then `SUMMARY <passed>/<total>`. Each test should start from a fresh reset, so one bug fails only the tests about it.
+- Reference solutions live in `test/solutions/<id>.v` (not deployed, so answers aren't shipped).
+
+| Test | What it checks |
+| --- | --- |
+| `node test/counter-test.mjs ../public/practice/sim/bin -v1` | WASM pipeline in Node |
+| `node test/problems-test.mjs` | each reference solution passes; typical mistakes (mutants) fail exactly the right tests |
+| `node test/browser-test.mjs chrome\|firefox` | runtime: grading, VCD, compile errors, timeout, Stop, output cap |
+| `node test/cache-test.mjs chrome\|firefox` | loader states, Service Worker cache, preload, fallback |
+| `node test/practice-test.mjs chrome\|firefox [shots-dir]` | the page end to end (acceptance tests 1–6) |
+
+Browser tests need `PLAYWRIGHT_FROM=/path/to/package.json` pointing at a folder with `playwright` installed.
+
 ## Sizes (v1)
 
 | File | Raw | Brotli -q11 |

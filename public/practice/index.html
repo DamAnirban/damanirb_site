@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4-bit up counter · Verilog practice · Anirban Dam</title>
+  <meta name="description" content="Practice Verilog in your browser: write a 4-bit up counter and run it against a testbench. The simulator runs on your machine.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/practice/practice.css">
+  <link rel="modulepreload" href="/practice/vendor/editor-v1.js">
+  <link rel="modulepreload" href="/practice/sim/sim.js">
+</head>
+<body>
+  <a class="skip" href="#editor">Skip to the code editor</a>
+  <header class="topbar">
+    <a class="brand" href="/">Anirban Dam</a>
+    <span class="crumb" aria-hidden="true">/</span>
+    <a class="crumb-link" href="/vlsi">VLSI</a>
+    <span class="crumb" aria-hidden="true">/</span>
+    <span class="crumb-here">Practice</span>
+    <span class="beta">Beta</span>
+  </header>
+
+  <p class="desktop-note">The editor works best on a desktop or laptop.</p>
+
+  <main class="layout">
+    <section class="problem" aria-labelledby="problem-title">
+      <p class="eyebrow"><span id="problem-topic"></span> · <span id="problem-difficulty"></span></p>
+      <h1 id="problem-title"></h1>
+      <div id="problem-statement" class="statement"></div>
+    </section>
+
+    <section class="workspace" aria-label="Code and results">
+      <div class="toolbar">
+        <span class="filename">design.v</span>
+        <button type="button" id="reset-code" class="btn-text">Reset code</button>
+        <span class="spacer"></span>
+        <button type="button" id="stop" class="btn btn-secondary" disabled>Stop</button>
+        <button type="button" id="run" class="btn btn-primary">Run <span class="shortcut"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></button>
+      </div>
+      <div id="editor" class="editor"></div>
+
+      <aside class="output" aria-labelledby="output-title">
+        <div class="output-head">
+          <h2 id="output-title">Results</h2>
+          <div id="sim-status" class="sim-status" data-state="loading"><span class="sim-status-label">Loading simulator…</span></div>
+        </div>
+        <div id="results" class="results" aria-live="polite">
+          <p class="muted">Write your counter, then press <strong>Run</strong>. Your code runs against a testbench right here in your browser.</p>
+        </div>
+        <details id="raw" class="raw" hidden>
+          <summary>Raw log</summary>
+          <pre id="raw-log"></pre>
+        </details>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Runs entirely in your browser. Your code never leaves your machine, and it's saved only in this browser (localStorage).
+      Simulator: <a href="https://github.com/steveicarus/iverilog">Icarus Verilog</a> (GPL-2.0-or-later) compiled to WebAssembly.
+      <a href="https://github.com/DamAnirban/damanirb_site/tree/main/wasm-build">Source and build recipe</a>.</p>
+  </footer>
+
+  <script type="module" src="/practice/app.js"></script>
+</body>
+</html>

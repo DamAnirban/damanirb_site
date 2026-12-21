@@ -1,0 +1,153 @@
+// End-to-end acceptance test for the practice page (public/practice/index.html),
+// driven through the UI in a real browser.
+//
+// Usage: PLAYWRIGHT_FROM=/path/to/package.json node practice-test.mjs [chrome|firefox] [screenshot-dir]
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url);
+const { chromium, firefox } = require('playwright');
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const root = resolve(here, '../../public');
+const reference = await readFile(join(here, 'solutions/counter-4bit.v'), 'utf8');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml' };
+
+const hits = {};
+const server = createServer(async (req, res) => {
+  let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  hits[path] = (hits[path] ?? 0) + 1;
+  if (path.endsWith('/')) path += 'index.html'; // like Netlify
+  const file = normalize(join(root, path));
+  if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
+  try {
+    const body = await readFile(file);
+    const cache = path.startsWith('/practice/sim/bin/') ? 'public, max-age=31536000, immutable' : 'no-cache';
+    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'cache-control': cache });
+    res.end(body);
+  } catch { res.writeHead(404); res.end(); }
+}).listen(0);
+const base = `http://localhost:${server.address().port}/practice/`;
+
+const which = process.argv[2] ?? 'chrome';
+const shots = process.argv[3];
+const browser = which === 'firefox' ? await firefox.launch() : await chromium.launch({ channel: 'chrome' });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(String(e)));
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+const KEY = 'practice:counter-4bit:code';
+async function openWith(code) {
+  await page.goto(base);
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, code]);
+  await page.goto(base);
+  await page.waitForSelector('.cm-content');
+}
+async function runAndWait(timeout = 20000) {
+  await page.click('#run');
+  await page.waitForFunction(() => !document.getElementById('run').disabled && !document.querySelector('#results').textContent.includes('Running…'), null, { timeout });
+  return page.evaluate(() => ({
+    text: document.getElementById('results').innerText,
+    pass: document.querySelectorAll('.tests li.pass').length,
+    fail: document.querySelectorAll('.tests li.fail').length,
+    lintErrors: document.querySelectorAll('.cm-lint-marker-error').length,
+    vcdLink: document.querySelector('.actions a[download]')?.getAttribute('download') ?? null,
+    runEnabled: !document.getElementById('run').disabled,
+    stopEnabled: !document.getElementById('stop').disabled,
+  }));
+}
+
+const out = {};
+// 1. Correct counter.
+await openWith(reference);
+out.statusText = await page.waitForFunction(() => document.getElementById('sim-status').dataset.state === 'ready', null, { timeout: 30000 })
+  .then(() => page.textContent('#sim-status'));
+out.correct = await runAndWait();
+if (shots) await page.screenshot({ path: `${shots}/practice-pass-${which}.png` });
+
+// 5. VCD download.
+if (out.correct.vcdLink) {
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('.actions a[download]')]);
+  const body = await readFile(await download.path(), 'utf8');
+  out.vcd = { name: download.suggestedFilename(), bytes: body.length, valid: body.includes('$enddefinitions') && body.includes('$var') };
+}
+
+// 2. Off-by-one bug (counts by 2).
+await openWith(reference.replace("q + 4'd1", "q + 4'd2"));
+out.bug = await runAndWait();
+if (shots) await page.screenshot({ path: `${shots}/practice-fail-${which}.png` });
+
+// 3. Syntax error (missing semicolon on line 9).
+await openWith(reference.replace("q <= 4'd0;", "q <= 4'd0"));
+out.syntax = await runAndWait();
+if (shots) await page.screenshot({ path: `${shots}/practice-syntax-${which}.png` });
+
+// 3b. Wrong module name: errors come from the testbench, with a hint.
+await openWith(reference.replace('module counter', 'module my_counter'));
+out.wrongName = await runAndWait();
+
+// 4. The literal `initial forever #1;`: our testbench calls $finish, so it still ends.
+await openWith(reference.replace('endmodule', 'initial forever #1;\nendmodule'));
+out.foreverDelay = await runAndWait();
+
+// 4b. A zero-delay infinite loop never lets time advance: must time out at 10 s and recover.
+const spin = reference.replace('endmodule', 'integer spin = 0;\ninitial while (1) spin = spin + 1;\nendmodule');
+await openWith(spin);
+let t = Date.now();
+out.hang = await runAndWait(30000);
+out.hang.seconds = Math.round((Date.now() - t) / 100) / 10;
+await openWith(reference);
+out.afterHang = await runAndWait();
+
+// Stop button.
+await openWith(spin);
+await page.click('#run');
+await page.waitForTimeout(1000);
+out.stopButtonEnabledWhileRunning = await page.isEnabled('#stop');
+await page.click('#stop');
+await page.waitForFunction(() => !document.getElementById('run').disabled);
+out.stop = await page.evaluate(() => document.getElementById('results').innerText);
+
+// 6. Reload: simulator binaries come from the Service Worker cache.
+await page.evaluate(() => navigator.serviceWorker.ready);
+const before = Object.entries(hits).filter(([p]) => p.endsWith('.wasm')).reduce((a, [, n]) => a + n, 0);
+await page.reload();
+await page.waitForFunction(() => document.getElementById('sim-status').dataset.state === 'ready', null, { timeout: 30000 });
+const after = Object.entries(hits).filter(([p]) => p.endsWith('.wasm')).reduce((a, [, n]) => a + n, 0);
+out.reload = { controlled: await page.evaluate(() => !!navigator.serviceWorker.controller), newWasmRequests: after - before };
+
+// Mobile layout screenshot.
+if (shots) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await page.waitForSelector('.cm-content');
+  await page.screenshot({ path: `${shots}/practice-mobile-${which}.png`, fullPage: true });
+}
+
+console.log(`browser: ${which} ${browser.version()}`);
+console.log(JSON.stringify(out, null, 2));
+if (errors.length) console.log('page errors:', errors);
+await browser.close();
+server.close();
+
+const checks = [
+  ['1. correct counter: all 8 tests PASS', out.correct.pass === 8 && out.correct.fail === 0 && /All 8 tests passed/.test(out.correct.text)],
+  ['2. off-by-one bug: the right tests FAIL with expected vs got', out.bug.fail > 0 && /expected q = \d+, got q = \d+/.test(out.bug.text) && /Test 1: reset clears the counter/.test(out.bug.text)],
+  ['3. syntax error: compile error with line number, marked in editor', /Compile error/.test(out.syntax.text) && /Line \d+/.test(out.syntax.text) && out.syntax.lintErrors > 0],
+  ['3b. wrong module name: testbench error + hint', /named counter/.test(out.wrongName.text)],
+  ['4. initial forever #1 with testbench $finish: completes', out.foreverDelay.pass === 8],
+  ['4. zero-delay loop: times out cleanly at ~10 s, UI recovers', /Stopped after 10 seconds/.test(out.hang.text) && out.hang.runEnabled && !out.hang.stopEnabled && out.hang.seconds < 12],
+  ['4. next run works after the timeout', out.afterHang.pass === 8],
+  ['Stop button ends a running simulation', out.stopButtonEnabledWhileRunning && /^Stopped\.$/.test(out.stop.trim())],
+  ['5. VCD offered as a download and valid', out.vcd?.valid === true && out.vcd.name === 'waves.vcd'],
+  ['6. reload: controlled by Service Worker, zero .wasm requests', out.reload.controlled && out.reload.newWasmRequests === 0],
+  ['no page errors', errors.length === 0],
+];
+let failed = 0;
+for (const [name, ok] of checks) { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) failed++; }
+process.exit(failed ? 1 : 0);
