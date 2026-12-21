@@ -18,16 +18,14 @@ export const store = {
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode, full storage */ } },
 };
 
-// Dark mode for the panels and editor. The page applies the saved (or system)
-// theme to `root` before paint; this wires up the toggle button.
+// Dark mode for the panels and editor (the default). The page applies the
+// saved theme to `root` before paint; this wires up the slider switch.
 export function setupTheme({ root, button, editor }) {
   const apply = dark => {
     root.classList.toggle('dark', dark);
     editor.setDark(dark);
-    button.setAttribute('aria-pressed', String(dark));
-    const label = dark ? 'Light mode' : 'Dark mode';
-    button.setAttribute('aria-label', label);
-    button.title = label;
+    button.setAttribute('aria-checked', String(dark));
+    button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
   };
   apply(root.classList.contains('dark'));
   button.addEventListener('click', () => {
