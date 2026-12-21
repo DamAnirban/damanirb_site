@@ -45,6 +45,25 @@ node test/counter-test.mjs out            # raw build output
 node test/counter-test.mjs ../public/practice/sim -v1
 ```
 
+## Browser runtime (`public/practice/sim/`)
+
+- `sim.js`: page API. `createSim()`, then `await sim.init(onProgress)`, `await sim.run({ files, top, timeoutMs, onLog })`, `sim.stop()`.
+- `worker.js`: module Web Worker. Downloads the three `.wasm` files with progress, compiles them once, and runs `pipeline.js`. Output is streamed back in batches while the run goes on.
+- Timeout (default 10 s), Stop and the 200 KB output cap all work the same way: the page terminates the worker and starts a new one. The new worker reuses the compiled `WebAssembly.Module`s (sent back with `ready`), so it is ready in well under 100 ms.
+- The output cap can't stop a run from the inside: Emscripten's TTY layer catches exceptions thrown from output hooks and turns them into I/O errors, which `vvp` ignores. So the worker tells the page (`limit` message) and gets killed.
+- Output is split into lines from raw bytes (`stdout`/`stderr` hooks), not with Emscripten's `print`, which never flushes a final line without a newline.
+
+Browser test (Chrome and Firefox through Playwright; checks progress, grading, VCD, compile errors, timeout, Stop and the output cap):
+
+```bash
+npm i playwright            # anywhere; point PLAYWRIGHT_FROM at that package.json
+npx playwright install firefox
+PLAYWRIGHT_FROM=/path/to/package.json node test/browser-test.mjs chrome
+PLAYWRIGHT_FROM=/path/to/package.json node test/browser-test.mjs firefox
+```
+
+2026-12-21: all 10 checks pass in Chrome 159 and Firefox 162. Safari/WebKit isn't tested yet: Playwright's WebKit needs system libraries installed with sudo.
+
 ## Sizes (v1)
 
 | File | Raw | Brotli -q11 |

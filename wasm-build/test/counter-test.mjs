@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { runPipeline } from './pipeline.mjs';
+import { runPipeline } from '../../public/practice/sim/pipeline.js';
 
 const dir = resolve(process.argv[2] ?? 'out');
 const suffix = process.argv[3] ?? '';
