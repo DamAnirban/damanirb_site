@@ -1,0 +1,63 @@
+---
+// Verilog practice: the problem, editor and results are filled in by
+// public/practice/app.js (plain ES modules served as-is, together with the
+// WebAssembly simulator in public/practice/sim/). See wasm-build/README.md.
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/practice.css';
+---
+
+<Layout
+	title="Verilog Practice: 4-bit up counter - Anirban Dam"
+	description="Practice Verilog in your browser: write a 4-bit up counter and run it against a testbench. The simulator runs on your own machine."
+>
+	<Fragment slot="head">
+		<link rel="modulepreload" href="/practice/vendor/editor-v1.js" />
+	</Fragment>
+	<section class="practice flex flex-col gap-3 px-3 pt-3 pb-4 sm:px-4 lg:h-[calc(100dvh-73px)] lg:min-h-[36rem] lg:px-6">
+		<p class="rounded-xl bg-blush px-4 py-2.5 text-sm text-text lg:hidden">The editor works best on a desktop or laptop.</p>
+
+		<div class="layout">
+			<section class="panel problem" aria-labelledby="problem-title">
+				<p class="flex items-center gap-3 font-display text-xs font-semibold tracking-[0.2em] text-primary uppercase">
+					<span class="h-0.5 w-6 rounded-full bg-coral" aria-hidden="true"></span>
+					Practice
+					<span class="rounded-full border border-secondary px-2 py-px text-[10px] tracking-wider">Beta</span>
+				</p>
+				<h1 id="problem-title" class="mt-2 font-display text-2xl font-bold tracking-tight text-text"></h1>
+				<p class="mt-1 mb-4 text-sm text-text/75"><span id="problem-topic"></span> · <span id="problem-difficulty"></span></p>
+				<div id="problem-statement" class="statement"></div>
+			</section>
+
+			<section class="panel workspace" aria-label="Code and results">
+				<div class="toolbar">
+					<span class="filename">design.v</span>
+					<button type="button" id="reset-code" class="btn-text">Reset code</button>
+					<span class="spacer"></span>
+					<button type="button" id="stop" class="btn btn-secondary" disabled>Stop</button>
+					<button type="button" id="run" class="btn btn-primary">Run <span class="shortcut"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span></button>
+				</div>
+				<div id="editor" class="editor"></div>
+
+				<aside class="output" aria-labelledby="output-title">
+					<div class="output-head">
+						<h2 id="output-title" class="font-display text-base font-semibold text-text">Results</h2>
+						<div id="sim-status" class="sim-status" data-state="loading"><span class="sim-status-label">Loading simulator…</span></div>
+					</div>
+					<div id="results" class="results" aria-live="polite">
+						<p class="muted">Write your counter, then press <strong>Run</strong>. Your code runs against a testbench right here in your browser.</p>
+					</div>
+					<details id="raw" class="raw" hidden>
+						<summary>Raw log</summary>
+						<pre id="raw-log"></pre>
+					</details>
+				</aside>
+			</section>
+		</div>
+
+		<p class="shrink-0 text-xs text-text/75">
+			Runs entirely in your browser. Your code never leaves your machine, and it's saved only in this browser.
+		</p>
+	</section>
+
+	<script is:inline type="module" src="/practice/app.js"></script>
+</Layout>

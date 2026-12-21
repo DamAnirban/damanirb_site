@@ -1,7 +1,8 @@
-// End-to-end acceptance test for the practice page (public/practice/index.html),
-// driven through the UI in a real browser.
+// End-to-end acceptance test for the practice page (src/pages/practice/index.astro),
+// driven through the UI in a real browser against the built site.
 //
-// Usage: PLAYWRIGHT_FROM=/path/to/package.json node practice-test.mjs [chrome|firefox] [screenshot-dir]
+// Usage: npm run build (in damanirb_site), then
+//   PLAYWRIGHT_FROM=/path/to/package.json node practice-test.mjs [chrome|firefox] [screenshot-dir]
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -12,7 +13,7 @@ const require = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url);
 const { chromium, firefox } = require('playwright');
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const root = resolve(here, '../../public');
+const root = resolve(here, '../../dist');
 const reference = await readFile(join(here, 'solutions/counter-4bit.v'), 'utf8');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
@@ -20,7 +21,8 @@ const hits = {};
 const server = createServer(async (req, res) => {
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   hits[path] = (hits[path] ?? 0) + 1;
-  if (path.endsWith('/')) path += 'index.html'; // like Netlify
+  if (path.endsWith('/')) path += 'index.html';               // like Netlify:
+  else if (!extname(path)) path += '/index.html';             // /blog -> /blog/index.html
   const file = normalize(join(root, path));
   if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
   try {
@@ -39,7 +41,9 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 900 
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(String(e)));
-page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+const internal = t => t.includes('chrome://'); // the browser's own automation code, not the page
+page.on('console', m => { if (m.type() === 'error' && !internal(m.text())) errors.push(m.text()); });
+page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${new URL(r.url()).pathname}`); });
 
 const KEY = 'practice:counter-4bit:code';
 async function openWith(code) {
