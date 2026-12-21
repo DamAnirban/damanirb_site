@@ -8,7 +8,7 @@
 // has a Playground icon; the choice is saved. Below lg it sits above the page
 // and starts collapsed.
 //
-// The bottom holds a reserved ad slot (#practice-ad, fixed 200px tall so a
+// The bottom holds a reserved ad slot (#practice-ad, fixed 96px tall so a
 // real ad won't shift the layout). Until an ad network is added, it shows a
 // house promo for the YouTube channel. Adding a real ad network means updating
 // the privacy policy (it currently promises no third-party scripts/cookies).
@@ -111,10 +111,13 @@ const onPlayground = current === 'playground';
 			YOUTUBE_CHANNEL_URL && (
 				<a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" class="sb-ad-house">
 					<span class="sb-ad-label">From the channel</span>
-					<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#e11d48" /><path d="M10 9l5 3-5 3z" fill="#fff" /></svg>
-					<span class="sb-ad-title">Learn VLSI on YouTube</span>
-					<span class="sb-ad-text">Video lessons with notes, one track at a time. Practice them here.</span>
-					<span class="sb-ad-cta">Watch the lessons →</span>
+					<span class="sb-ad-row">
+						<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#e11d48" /><path d="M10 9l5 3-5 3z" fill="#fff" /></svg>
+						<span>
+							<span class="sb-ad-title">Learn VLSI on YouTube</span>
+							<span class="sb-ad-cta">Watch the lessons →</span>
+						</span>
+					</span>
 				</a>
 			)
 		}

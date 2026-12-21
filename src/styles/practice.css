@@ -91,6 +91,27 @@
 .practice .raw pre { margin: 6px 0 0; padding: 10px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px;
   font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
 
+/* Scrollbars in every practice pane: thin, rounded, no track, no arrow
+   buttons, a little stronger on hover. Chrome and Safari use the ::-webkit
+   styles; Firefox uses the standard properties. The standard ones are kept
+   to Firefox because in Chrome they override the ::-webkit styles and bring
+   back the arrow buttons. */
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar { width: 8px; height: 8px; }
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-track,
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-corner { background: transparent; }
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-button { display: none; }
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-thumb {
+  background: #0e212629; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+.practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller):hover::-webkit-scrollbar-thumb { background-color: #0e212659; }
+.practice.dark :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller)::-webkit-scrollbar-thumb { background-color: #ffffff26; }
+.practice.dark :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller):hover::-webkit-scrollbar-thumb { background-color: #ffffff4d; }
+@supports (-moz-appearance: none) {
+  .practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller) { scrollbar-width: thin; scrollbar-color: #0e212633 transparent; }
+  .practice :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller):hover { scrollbar-color: #0e212659 transparent; }
+  .practice.dark :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller) { scrollbar-color: #ffffff26 transparent; }
+  .practice.dark :is(.sidebar-list, .problem, .output, .pg-log, .tabs, .raw pre, .cm-scroller):hover { scrollbar-color: #ffffff4d transparent; }
+}
+
 /* Practice sidebar (src/components/practice/ProblemSidebar.astro): a flat
    column flush with the screen's left edge, not a card like the two panels.
    Header "Practice", then two sections: Playground (a tile) and Problems. */
@@ -113,16 +134,17 @@
 
 /* Reserved ad slot at the bottom of the sidebar: a fixed size, so an ad
    loading later doesn't move anything. Shows a house promo for now. */
-.practice .sb-ad { flex-shrink: 0; height: 200px; margin: 0 10px 12px; border-radius: 10px; border: 1px dashed #0e212633; overflow: hidden; }
-.practice .sb-ad-house { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; height: 100%; padding: 14px;
-  color: inherit; background: linear-gradient(160deg, #fff 0%, #fdf1ef 100%); transition: background 0.15s; }
+.practice .sb-ad { flex-shrink: 0; height: 96px; margin: 8px 10px 12px; border-radius: 10px; border: 1px dashed #0e212633; overflow: hidden; }
+.practice .sb-ad-house { display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 100%; padding: 10px 12px;
+  color: inherit; background: linear-gradient(160deg, #fff 0%, #fdf1ef 100%); }
 .practice .sb-ad-house:hover .sb-ad-cta { text-decoration: underline; }
 .practice .sb-ad-house:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .practice .sb-ad-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.practice .sb-ad-title { font-family: var(--font-display, inherit); font-size: 15px; font-weight: 700; line-height: 1.25; }
-.practice .sb-ad-text { font-size: 12px; line-height: 1.4; color: var(--muted); }
-.practice .sb-ad-cta { margin-top: auto; font-size: 13px; font-weight: 600; color: var(--primary); }
-@media (max-height: 760px) { .practice .sb-ad { display: none; } }
+.practice .sb-ad-row { display: flex; align-items: center; gap: 10px; }
+.practice .sb-ad-row svg { flex-shrink: 0; }
+.practice .sb-ad-title { display: block; font-family: var(--font-display, inherit); font-size: 14px; font-weight: 700; line-height: 1.25; }
+.practice .sb-ad-cta { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--primary); }
+@media (max-height: 680px) { .practice .sb-ad { display: none; } }
 
 /* Sections. */
 .practice .sb-group { padding: 14px 0 6px; }

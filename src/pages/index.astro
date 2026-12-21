@@ -7,6 +7,7 @@ import { getEntry } from 'astro:content';
 import { formatDate, getPosts, getTracks } from '../lib/content';
 import { PROBLEMS } from '../data/practice/index.js';
 import ctaArt from '../assets/images/cta-roadmap.jpg';
+import practiceArt from '../assets/images/cta-practice.jpg';
 import portrait from '../assets/images/anirban-dam-hero.png';
 import purposeImage from '../assets/images/building-with-purpose.jpg';
 
@@ -60,7 +61,7 @@ const trackCount = (await getTracks()).length;
 	description="Anirban Dam is a VLSI & Emulation Engineer and robotics hobbyist who designs hardware flows, automates chip design methodology, and shares what he learns across code, circuits, and content."
 >
 	<!-- Hero -->
-	<section class="mx-auto flex max-w-5xl flex-col-reverse items-center gap-12 px-6 pt-12 pb-12 sm:pt-20 sm:pb-16 lg:flex-row lg:gap-16">
+	<section class="mx-auto flex max-w-5xl flex-col-reverse items-center gap-12 px-6 pt-8 pb-12 sm:pt-10 sm:pb-16 lg:flex-row lg:gap-16">
 		<div class="flex-1 text-center lg:text-left">
 			<p class="inline-flex items-center gap-2 rounded-full border border-secondary/60 bg-surface py-1.5 pr-4 pl-2 text-sm font-medium text-text/90 shadow-sm">
 				<span class="relative flex h-2.5 w-2.5" aria-hidden="true">
@@ -115,14 +116,20 @@ const trackCount = (await getTracks()).length;
 				</a>
 				<a
 					href={`/practice/${PROBLEMS[0].id}/`}
-					class="group flex h-20 items-center gap-2.5 rounded-2xl border border-text/10 bg-surface pr-3.5 pl-3.5 text-left shadow-lg shadow-primary/10 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+					class="group relative isolate flex h-20 w-[9.5rem] items-center overflow-hidden rounded-2xl bg-text pl-4 text-left shadow-xl shadow-primary/30 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
 					title={`${PROBLEMS.length} Verilog problems and a playground, running in your browser`}
 				>
-					<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-canvas transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
-						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12" /></svg>
-					</span>
-					<span class="font-display text-base leading-tight font-bold text-text group-hover:text-primary">
-						Practice<br />Verilog <span aria-hidden="true" class="inline-block text-primary transition-transform group-hover:translate-x-0.5">→</span>
+					<Picture
+						src={practiceArt}
+						formats={['avif', 'webp']}
+						alt=""
+						widths={[160, 320]}
+						sizes="160px"
+						class="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_50%] transition-transform duration-500 group-hover:scale-110"
+					/>
+					<span class="absolute inset-0 -z-10 bg-linear-to-r from-text/95 from-25% via-text/65 via-60% to-text/15" aria-hidden="true"></span>
+					<span class="font-display text-base leading-tight font-bold text-canvas">
+						Practice<br />Verilog <span aria-hidden="true" class="inline-block text-[#a3e635] transition-transform group-hover:translate-x-0.5">→</span>
 					</span>
 				</a>
 				<a
