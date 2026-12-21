@@ -20,7 +20,7 @@
 .practice code { font-size: 0.9em; background: #00607810; padding: 0.1em 0.35em; border-radius: 4px; }
 
 /* Desktop: problem | editor + results, filling the viewport under the nav. */
-.practice .layout { display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; gap: 16px; min-height: 0; flex: 1; }
+.practice .layout { display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; gap: 8px; min-height: 0; flex: 1; }
 .practice .panel { min-height: 0; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .practice .problem { overflow: auto; padding: 20px 24px; }
 

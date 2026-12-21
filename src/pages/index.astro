@@ -128,8 +128,14 @@ const trackCount = (await getTracks()).length;
 						class="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_50%] transition-transform duration-500 group-hover:scale-110"
 					/>
 					<span class="absolute inset-0 -z-10 bg-linear-to-r from-text/95 from-25% via-text/65 via-60% to-text/15" aria-hidden="true"></span>
-					<span class="font-display text-base leading-tight font-bold text-canvas">
-						Practice<br />Verilog <span aria-hidden="true" class="inline-block text-[#a3e635] transition-transform group-hover:translate-x-0.5">→</span>
+					<span class="flex items-center gap-2.5">
+						<span class="font-display text-base leading-tight font-bold text-canvas">Practice<br />Verilog</span>
+						<span
+							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-text shadow-[0_0_16px] shadow-gold/60 ring-4 ring-gold/25 transition duration-300 group-hover:scale-110 group-hover:shadow-gold"
+							aria-hidden="true"
+						>
+							<svg class="animate-nudge-r h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+						</span>
 					</span>
 				</a>
 				<a
