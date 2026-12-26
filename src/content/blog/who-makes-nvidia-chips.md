@@ -1,5 +1,5 @@
 ---
-title: "NVIDIA doesn't make its own chips. So who does?"
+title: "VLSI industry explained: why NVIDIA doesn't make its own chips"
 description: Lesson 4 of Getting into VLSI. Who designs chips, who builds them and who gets paid, from fabless companies and foundries to tape-out, chip costs and India's place.
 date: 2026-12-25
 type: video
